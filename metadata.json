@@ -1,0 +1,6 @@
+{
+  "name": "Anatomia do Prompt",
+  "description": "Guia interativo e bancada de construção de prompts modernos: engenharia de contexto, anatomia estrutural, adaptação por tipo de modelo e diagnóstico em tempo real.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
