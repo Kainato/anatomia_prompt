@@ -5,15 +5,22 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const isPagesBuild = process.env.GITHUB_PAGES === 'true';
   const repoName = process.env.GITHUB_REPOSITORY?.split('/')[1] ?? '';
   const isUserSite = repoName.toLowerCase().endsWith('.github.io');
-  const base =
-    process.env.GITHUB_ACTIONS === 'true' && repoName && !isUserSite
+  const base = isPagesBuild
+    ? './'
+    : process.env.GITHUB_ACTIONS === 'true' && repoName && !isUserSite
       ? `/${repoName}/`
       : '/';
+  const outDir = process.env.BUILD_OUT_DIR || 'dist';
 
   return {
     base,
+    build: {
+      outDir,
+      emptyOutDir: true,
+    },
     plugins: [
       react(),
       tailwindcss(),

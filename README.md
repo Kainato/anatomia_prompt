@@ -2,29 +2,23 @@
 
 Guia interativo e montador prático em português sobre o que uma IA precisa hoje para fazer exatamente o trabalho pedido — e como humanizar textos gerados por máquina.
 
-## Como publicar o link pronto no GitHub Pages
+## Como publicar no GitHub Pages (sem fila de Actions)
 
-Este projeto já inclui o workflow `.github/workflows/deploy.yml` e ajuste automático de caminhos (`vite.config.ts`) para funcionar direto no GitHub Pages.
+A versão pronta para publicação já está compilada dentro da pasta `/docs` (com caminhos relativos `./` e `.nojekyll`).
 
-1. Envie esta versão atualizada para a branch `main` (ou `master`) do seu repositório no GitHub.
-2. No GitHub, abra o repositório e vá em **Settings** → **Pages**.
-3. Em **Build and deployment → Source**, selecione **GitHub Actions**.
-4. Vá na aba **Actions**, aguarde o workflow **Deploy para GitHub Pages** terminar (ou clique em **Run workflow** se quiser disparar manualmente).
-5. Quando concluir, o link público aparecerá no topo de **Settings → Pages** e no próprio log do deploy:
+1. Envie estas alterações para a branch `main` no GitHub.
+2. Abra o repositório e vá em **Settings** → **Pages**.
+3. Em **Build and deployment → Source**, mude para **Deploy from a branch**.
+4. Selecione a branch **`main`** e a pasta **`/docs`**, depois clique em **Save**.
+5. Em menos de 1 minuto seu link estará no ar em:
 
-   `https://<seu-usuario>.github.io/<nome-do-repositorio>/`
+   `https://kainato.github.io/anatomia_prompt/`
 
-> Dica: os prompts salvos na **Biblioteca** ficam guardados apenas no navegador de quem acessa (`localStorage`).
+> Quando fizer novas alterações no código, basta rodar `npm run build:pages` para atualizar a pasta `/docs` antes do push. Os prompts salvos na **Biblioteca** ficam guardados no navegador de cada pessoa (`localStorage`).
 
 ## Rodando localmente
 
 ```bash
 npm install
 npm run dev
-```
-
-Para gerar a versão de produção:
-
-```bash
-npm run build
 ```
