@@ -11,6 +11,7 @@ import {
   PromptDraft,
   STARTER_TEMPLATES,
 } from './data/promptStudyData';
+import heroArchitectureImg from './assets/images/hero_prompt_architecture_1798655113104.jpg';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 
 const STORAGE_KEY = 'anatomia-do-prompt:saved-v1';
@@ -166,7 +167,7 @@ export default function App() {
               <div className="relative w-full aspect-[4/3] lg:h-full lg:aspect-auto rounded-xl overflow-hidden border border-[#E2E6EC] bg-[#EEF2F7]">
                 {!heroImgFailed ? (
                   <img
-                    src="/src/assets/images/hero_prompt_architecture_1798655113104.jpg"
+                    src={heroArchitectureImg}
                     alt="Diagrama arquitetural em camadas translúcidas representando as partes estruturadas de um prompt preciso"
                     referrerPolicy="no-referrer"
                     onError={() => setHeroImgFailed(true)}
