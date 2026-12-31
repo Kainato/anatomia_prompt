@@ -116,39 +116,6 @@ flowchart LR
 
 ---
 
-## 🚀 Como Executar
-
-### 1. Clone o repositório
-
-```bash
-git clone https://github.com/Kainato/anatomia_prompt.git
-```
-
-### 2. Entre na pasta
-
-```bash
-cd anatomia_prompt
-```
-
-### 3. Instale as dependências e rode
-
-```bash
-npm install
-npm run dev
-```
-
-O app abre em `http://localhost:3000`.
-
-### Outros scripts
-
-| Comando | O que faz |
-|---------|-----------|
-| `npm run build` | Gera a versão de produção em `dist/` |
-| `npm run preview` | Serve o build localmente |
-| `npm run lint` | Checa os tipos com `tsc --noEmit` |
-
----
-
 ## 🌐 Publicação no GitHub Pages
 
 O workflow `.github/workflows/deploy.yml` compila e publica o site a cada `push` na branch `main` (ou `master`).
@@ -172,4 +139,10 @@ O workflow `.github/workflows/deploy.yml` compila e publica o site a cada `push`
 
 ## 🤝 Contribuindo
 
-Sugestões, issues e pull requests são bem-vindos em [github.com/Kainato/anatomia_prompt](https://github.com/Kainato/anatomia_prompt).
+Sugestões, issues e pull requests são bem-vindos em [github.com/Kainato/anatomia_prompt](https://github.com/Kainato/anatomia_prompt). Antes de contribuir, confira o [guia de contribuição](CONTRIBUTING.md) e o [código de conduta](CODE_OF_CONDUCT.md).
+
+Encontrou uma falha de segurança? Siga a [política de segurança](SECURITY.md) em vez de abrir uma issue pública.
+
+## 📄 Licença
+
+Distribuído sob a licença [MIT](LICENSE).
