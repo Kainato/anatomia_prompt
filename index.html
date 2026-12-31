@@ -9,6 +9,11 @@
     <meta property="og:description" content="Estudo interativo e montador prático sobre o que uma inteligência artificial precisa hoje para executar exatamente o trabalho pedido." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0A0F1C" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="shortcut icon" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./favicon.svg" />
+    <link rel="manifest" href="./site.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -23,6 +28,8 @@
           var isDark = pref === 'dark' || (pref === 'system' && prefersDark);
           document.documentElement.classList.toggle('dark', isDark);
           document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', isDark ? '#0A0F1C' : '#E8EEF5');
         } catch (e) {}
       })();
     </script>

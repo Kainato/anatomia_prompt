@@ -26,6 +26,10 @@ export function applyTheme(pref: ThemePreference): boolean {
   const root = document.documentElement;
   root.classList.toggle('dark', isDark);
   root.style.colorScheme = isDark ? 'dark' : 'light';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute('content', isDark ? '#0A0F1C' : '#E8EEF5');
+  }
   return isDark;
 }
 

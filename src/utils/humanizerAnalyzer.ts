@@ -13,6 +13,7 @@ export interface SentenceMetric {
 export interface HumanizerReport {
   sentences: SentenceMetric[];
   wordCount: number;
+  estimatedTokens: number;
   avgWords: number;
   minWords: number;
   maxWords: number;
@@ -23,6 +24,8 @@ export interface HumanizerReport {
   nextTierHint: string;
   hits: RoboticHit[];
   totalHits: number;
+  uniqueHits: number;
+  safeFixCount: number;
   advice: string[];
 }
 
@@ -208,17 +211,43 @@ export const HUMANIZER_SAMPLES: HumanizerSample[] = [
   },
 ];
 
+function normalizeSentenceSpacing(raw: string): string {
+  return raw
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .replace(/(^|[.!?]\s+)([a-zà-ú])/g, (_, prefix: string, ch: string) => {
+      return prefix + ch.toUpperCase();
+    })
+    .replace(/,\s*,/g, ',')
+    .trim();
+}
+
 export function applyDirectReplacement(text: string, phrase: string): string {
   const item = ROBOTIC_PATTERNS.find((p) => p.phrase === phrase);
   if (!item || item.directReplacement === undefined) return text;
   const regex = new RegExp(item.pattern.source, 'i');
-  const next = text.replace(regex, item.directReplacement);
-  return next
-    .replace(/\s{2,}/g, ' ')
-    .replace(/(^|[.!?]\s+)([a-zà-ú])/g, (_, prefix: string, ch: string) => {
-      return prefix + ch.toUpperCase();
-    })
-    .trim();
+  return normalizeSentenceSpacing(text.replace(regex, item.directReplacement));
+}
+
+export function applyAllSafeReplacements(text: string): {
+  text: string;
+  appliedCount: number;
+} {
+  let next = text;
+  let appliedCount = 0;
+  for (const item of ROBOTIC_PATTERNS) {
+    if (item.directReplacement === undefined) continue;
+    const regex = new RegExp(item.pattern.source, 'gi');
+    const matches = next.match(regex);
+    if (matches && matches.length > 0) {
+      appliedCount += matches.length;
+      next = next.replace(regex, item.directReplacement);
+    }
+  }
+  return {
+    text: normalizeSentenceSpacing(next),
+    appliedCount,
+  };
 }
 
 export function analyzeHumanTone(text: string): HumanizerReport {
@@ -227,6 +256,7 @@ export function analyzeHumanTone(text: string): HumanizerReport {
     return {
       sentences: [],
       wordCount: 0,
+      estimatedTokens: 0,
       avgWords: 0,
       minWords: 0,
       maxWords: 0,
@@ -237,6 +267,8 @@ export function analyzeHumanTone(text: string): HumanizerReport {
       nextTierHint: 'Cole um rascunho para ver a nota de 0 a 100.',
       hits: [],
       totalHits: 0,
+      uniqueHits: 0,
+      safeFixCount: 0,
       advice: [],
     };
   }
@@ -260,7 +292,8 @@ export function analyzeHumanTone(text: string): HumanizerReport {
 
   const hits: RoboticHit[] = [];
   for (const item of ROBOTIC_PATTERNS) {
-    const matches = cleaned.match(item.pattern);
+    const regex = new RegExp(item.pattern.source, 'gi');
+    const matches = cleaned.match(regex);
     if (matches && matches.length > 0) {
       hits.push({
         phrase: item.phrase,
@@ -271,6 +304,12 @@ export function analyzeHumanTone(text: string): HumanizerReport {
     }
   }
   const totalHits = hits.reduce((sum, h) => sum + h.count, 0);
+  const uniqueHits = hits.length;
+  const safeFixCount = hits.reduce(
+    (sum, h) => sum + (h.directReplacement !== undefined ? h.count : 0),
+    0
+  );
+  const estimatedTokens = Math.max(1, Math.round(cleaned.length / 4));
 
   const variance =
     lengths.length > 1
@@ -330,6 +369,7 @@ export function analyzeHumanTone(text: string): HumanizerReport {
   return {
     sentences,
     wordCount,
+    estimatedTokens,
     avgWords: Math.round(avgWords * 10) / 10,
     minWords,
     maxWords,
@@ -340,6 +380,8 @@ export function analyzeHumanTone(text: string): HumanizerReport {
     nextTierHint,
     hits,
     totalHits,
+    uniqueHits,
+    safeFixCount,
     advice,
   };
 }
