@@ -17,6 +17,13 @@ import {
   STARTER_TEMPLATES,
 } from './data/promptStudyData';
 import { decodeDraftFromHash } from './utils/promptAnalyzer';
+import {
+  THEME_LABELS,
+  THEME_STORAGE_KEY,
+  ThemePreference,
+  applyTheme,
+  loadThemePreference,
+} from './utils/theme';
 import heroArchitectureImg from './assets/images/hero_prompt_architecture_1798655113104.jpg';
 import { ArrowRight, CheckCircle2, Undo2 } from 'lucide-react';
 
@@ -76,6 +83,9 @@ function loadInitialDraft(defaultModel: ModelType): PromptDraft {
 }
 
 export default function App() {
+  const [theme, setTheme] = useState<ThemePreference>(() =>
+    loadThemePreference()
+  );
   const [globalModelType, setGlobalModelType] = useState<ModelType>(() =>
     loadGlobalModel()
   );
@@ -93,6 +103,21 @@ export default function App() {
   const [focusField, setFocusField] = useState<LayerKey | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
+
+  // Apply and persist theme preference, reacting to OS changes when set to 'system'
+  useEffect(() => {
+    applyTheme(theme);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // ignore
+    }
+    if (theme !== 'system' || !window.matchMedia) return;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const onSystemChange = () => applyTheme('system');
+    media.addEventListener('change', onSystemChange);
+    return () => media.removeEventListener('change', onSystemChange);
+  }, [theme]);
 
   // Persist global model preference
   useEffect(() => {
@@ -200,6 +225,14 @@ export default function App() {
     window.addEventListener('hashchange', applyHash);
     return () => window.removeEventListener('hashchange', applyHash);
   }, [scrollToSection, showToast]);
+
+  const handleThemeChange = useCallback(
+    (next: ThemePreference) => {
+      setTheme(next);
+      showToast(`Tema atualizado: ${THEME_LABELS[next]}.`);
+    },
+    [showToast]
+  );
 
   const handleGlobalModelChange = useCallback(
     (next: ModelType) => {
@@ -377,10 +410,13 @@ export default function App() {
   );
 
   return (
-    <div id="topo" className="min-h-screen bg-[#F7F8FA] text-[#0F172A]">
+    <div
+      id="topo"
+      className="min-h-screen bg-[#F8F9FB] dark:bg-[#0A0F1C] text-[#0F172A] dark:text-[#F1F5F9] transition-colors"
+    >
       <a
         href="#conteudo-principal"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:bg-[#0F172A] focus:text-white focus:rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:bg-[#0F172A] focus:text-white dark:focus:bg-[#F1F5F9] dark:focus:text-[#0F172A] focus:rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
       >
         Pular para o conteúdo
       </a>
@@ -389,6 +425,8 @@ export default function App() {
         activeSection={activeSection}
         modelType={globalModelType}
         onModelChange={handleGlobalModelChange}
+        theme={theme}
+        onThemeChange={handleThemeChange}
         onNavigate={scrollToSection}
       />
 
@@ -396,17 +434,17 @@ export default function App() {
         <section className="max-w-[1200px] mx-auto px-6 pt-14 pb-16 md:pt-20 md:pb-20">
           <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
             <div className="lg:col-span-7 flex flex-col justify-center">
-              <p className="text-xs sm:text-sm text-[#475569] mb-4 font-mono tabular-nums">
+              <p className="text-xs sm:text-sm text-[#526277] dark:text-[#94A3B8] mb-4 font-mono tabular-nums">
                 ~12 min de leitura · 3 ferramentas interativas · tudo roda no
                 navegador
               </p>
               <h1
-                className="font-display font-semibold tracking-tight text-[#0F172A] leading-[1.08] text-balance mb-6"
+                className="font-display font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] leading-[1.08] text-balance mb-6"
                 style={{ fontSize: 'clamp(2.25rem, 4.2vw, 3.6rem)' }}
               >
                 Peça com clareza. Receba algo que soa feito por gente.
               </h1>
-              <p className="text-base md:text-lg text-[#475569] leading-relaxed max-w-[60ch] mb-8">
+              <p className="text-base md:text-lg text-[#334155] dark:text-[#CBD5E1] leading-relaxed max-w-[60ch] mb-8">
                 A fase dos truques de frase ficou para trás. Hoje, uma IA faz o
                 trabalho certo quando entende o contexto real, sabe onde parar e
                 recebe referências claras de tom. Escolha se prefere aprender a
@@ -417,7 +455,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => scrollToSection('montador')}
-                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg transition-colors cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2"
+                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8] rounded-lg transition-colors cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8F9FB] dark:focus-visible:ring-offset-[#0A0F1C]"
                 >
                   Quero montar um prompt
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -425,7 +463,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => scrollToSection('pilares')}
-                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-[#0F172A] bg-transparent border border-[#CBD5E1] hover:bg-white rounded-lg transition-colors cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-[#1E293B] dark:text-[#F1F5F9] bg-[#E8EEF5] hover:bg-[#DCE5F0] dark:bg-[#162033] dark:hover:bg-[#1E2C45] border border-[#CFD8E6] dark:border-[#28364C] rounded-lg transition-colors cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
                 >
                   Aprender pelos sete pilares
                 </button>
@@ -433,21 +471,21 @@ export default function App() {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="relative w-full aspect-[4/3] lg:h-full lg:aspect-auto rounded-xl overflow-hidden border border-[#E2E6EC] bg-[#EEF2F7]">
+              <div className="relative w-full aspect-[4/3] lg:h-full lg:aspect-auto rounded-xl overflow-hidden border border-[#CFD8E6] dark:border-[#28364C] bg-[#E8EEF5] dark:bg-[#162033]">
                 {!heroImgFailed ? (
                   <img
                     src={heroArchitectureImg}
                     alt="Representação visual das sete camadas de um prompt preciso: objetivo, contexto, restrições, delimitadores, exemplos, formato de saída e verificação"
                     referrerPolicy="no-referrer"
                     onError={() => setHeroImgFailed(true)}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover dark:brightness-90 dark:contrast-105 transition"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#EFF6FF] to-[#E2E8F0]">
-                    <p className="font-display text-lg font-semibold text-[#0F172A]">
+                  <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#EFF6FF] to-[#E2E8F0] dark:from-[#162033] dark:to-[#0A0F1C]">
+                    <p className="font-display text-lg font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                       Camadas de um prompt moderno
                     </p>
-                    <p className="text-xs text-[#475569] mt-2 max-w-[240px]">
+                    <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-2 max-w-[240px]">
                       Objetivo · Contexto · Restrições · Delimitadores ·
                       Exemplos · Saída · Verificação
                     </p>
@@ -457,34 +495,34 @@ export default function App() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-14 pt-8 border-t border-[#E2E6EC]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-14 pt-8 border-t border-[#CFD8E6] dark:border-[#28364C]">
             <button
               type="button"
               onClick={() => handleJumpToPillar('contexto')}
-              className="text-left p-3 -mx-3 rounded-lg hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+              className="text-left p-4 rounded-xl bg-[#E8EEF5]/65 dark:bg-[#162033]/75 hover:bg-[#E8EEF5] dark:hover:bg-[#162033] border border-[#CFD8E6]/70 dark:border-[#28364C] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
             >
-              <p className="font-mono text-xs text-[#1D4ED8] tabular-nums mb-1">
+              <p className="font-mono text-xs text-[#526277] dark:text-[#94A3B8] tabular-nums mb-1.5">
                 01 → Pilar 02
               </p>
-              <p className="text-sm font-semibold text-[#0F172A]">
+              <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                 Contexto vale mais que adjetivo
               </p>
-              <p className="text-xs text-[#475569] mt-1 leading-relaxed">
+              <p className="text-xs text-[#334155] dark:text-[#CBD5E1] mt-1 leading-relaxed">
                 Conte o que a IA não tem como saber. Corte elogios à persona.
               </p>
             </button>
             <button
               type="button"
               onClick={() => handleJumpToPillar('restricoes')}
-              className="text-left p-3 -mx-3 rounded-lg hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+              className="text-left p-4 rounded-xl bg-[#E8EEF5]/65 dark:bg-[#162033]/75 hover:bg-[#E8EEF5] dark:hover:bg-[#162033] border border-[#CFD8E6]/70 dark:border-[#28364C] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
             >
-              <p className="font-mono text-xs text-[#1D4ED8] tabular-nums mb-1">
+              <p className="font-mono text-xs text-[#526277] dark:text-[#94A3B8] tabular-nums mb-1.5">
                 02 → Pilar 03
               </p>
-              <p className="text-sm font-semibold text-[#0F172A]">
+              <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                 Dê limites que dão para medir
               </p>
-              <p className="text-xs text-[#475569] mt-1 leading-relaxed">
+              <p className="text-xs text-[#334155] dark:text-[#CBD5E1] mt-1 leading-relaxed">
                 Troque “seja breve” por número de palavras, formato e o que não
                 fazer.
               </p>
@@ -492,15 +530,15 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleJumpToPillar('delimitadores')}
-              className="text-left p-3 -mx-3 rounded-lg hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+              className="text-left p-4 rounded-xl bg-[#E8EEF5]/65 dark:bg-[#162033]/75 hover:bg-[#E8EEF5] dark:hover:bg-[#162033] border border-[#CFD8E6]/70 dark:border-[#28364C] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
             >
-              <p className="font-mono text-xs text-[#1D4ED8] tabular-nums mb-1">
+              <p className="font-mono text-xs text-[#526277] dark:text-[#94A3B8] tabular-nums mb-1.5">
                 03 → Pilar 04
               </p>
-              <p className="text-sm font-semibold text-[#0F172A]">
+              <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                 Separe ordem de texto colado
               </p>
-              <p className="text-xs text-[#475569] mt-1 leading-relaxed">
+              <p className="text-xs text-[#334155] dark:text-[#CBD5E1] mt-1 leading-relaxed">
                 Tags XML ou títulos Markdown evitam que o modelo se perca no
                 meio.
               </p>
@@ -508,15 +546,15 @@ export default function App() {
             <button
               type="button"
               onClick={() => scrollToSection('humanizar')}
-              className="text-left p-3 -mx-3 rounded-lg hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+              className="text-left p-4 rounded-xl bg-[#E8EEF5]/65 dark:bg-[#162033]/75 hover:bg-[#E8EEF5] dark:hover:bg-[#162033] border border-[#CFD8E6]/70 dark:border-[#28364C] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
             >
-              <p className="font-mono text-xs text-[#1D4ED8] tabular-nums mb-1">
+              <p className="font-mono text-xs text-[#526277] dark:text-[#94A3B8] tabular-nums mb-1.5">
                 04 → Seção 03
               </p>
-              <p className="text-sm font-semibold text-[#0F172A]">
+              <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                 Voz humana e revisão final
               </p>
-              <p className="text-xs text-[#475569] mt-1 leading-relaxed">
+              <p className="text-xs text-[#334155] dark:text-[#CBD5E1] mt-1 leading-relaxed">
                 Varie o ritmo, ouça em voz alta e confira os fatos antes de
                 usar.
               </p>
@@ -570,46 +608,48 @@ export default function App() {
           onNotify={(msg) => showToast(msg)}
         />
 
-        <section
-          aria-labelledby="glossario-titulo"
-          className="max-w-[1200px] mx-auto px-6 py-16 border-t border-[#E2E6EC]"
-        >
-          <div className="max-w-xl mb-8">
-            <h2
-              id="glossario-titulo"
-              className="text-2xl font-semibold tracking-tight text-[#0F172A]"
-            >
-              Glossário rápido
-            </h2>
-            <p className="text-sm text-[#475569] mt-1">
-              Tradução direta dos termos técnicos usados ao longo do guia.
-            </p>
-          </div>
-          <dl className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
-            {GLOSSARY.map((entry) => (
-              <div
-                key={entry.term}
-                className="border-t border-[#E2E6EC] pt-3"
+        <div className="bg-[#E8EEF5]/65 dark:bg-[#162033]/55 border-t border-[#CFD8E6] dark:border-[#28364C] transition-colors">
+          <section
+            aria-labelledby="glossario-titulo"
+            className="max-w-[1200px] mx-auto px-6 py-16"
+          >
+            <div className="max-w-xl mb-8">
+              <h2
+                id="glossario-titulo"
+                className="text-2xl font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]"
               >
-                <dt className="text-sm font-semibold text-[#0F172A]">
-                  {entry.term}{' '}
-                  <span className="font-normal text-xs text-[#64748B]">
-                    · {entry.short}
-                  </span>
-                </dt>
-                <dd className="text-xs text-[#475569] mt-1 leading-relaxed">
-                  {entry.definition}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+                Glossário rápido
+              </h2>
+              <p className="text-sm text-[#334155] dark:text-[#CBD5E1] mt-1">
+                Tradução direta dos termos técnicos usados ao longo do guia.
+              </p>
+            </div>
+            <dl className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+              {GLOSSARY.map((entry) => (
+                <div
+                  key={entry.term}
+                  className="border-t border-[#CFD8E6] dark:border-[#28364C] pt-3"
+                >
+                  <dt className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                    {entry.term}{' '}
+                    <span className="font-normal text-xs text-[#526277] dark:text-[#94A3B8]">
+                      · {entry.short}
+                    </span>
+                  </dt>
+                  <dd className="text-xs text-[#334155] dark:text-[#CBD5E1] mt-1 leading-relaxed">
+                    {entry.definition}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </div>
       </main>
 
-      <footer className="border-t border-[#E2E6EC] bg-white">
-        <div className="max-w-[1200px] mx-auto px-6 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-xs text-[#64748B]">
+      <footer className="border-t border-[#CFD8E6] dark:border-[#28364C] bg-[#E8EEF5] dark:bg-[#162033] transition-colors">
+        <div className="max-w-[1200px] mx-auto px-6 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-xs text-[#526277] dark:text-[#94A3B8]">
           <div>
-            <p className="font-display text-sm font-semibold text-[#0F172A]">
+            <p className="font-display text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
               Anatomia do Prompt
             </p>
             <p className="mt-1">
@@ -623,7 +663,7 @@ export default function App() {
               href="https://github.com/Kainato/anatomia_prompt"
               target="_blank"
               rel="noreferrer"
-              className="text-[#1D4ED8] hover:underline font-medium"
+              className="text-[#1D4ED8] dark:text-[#60A5FA] hover:underline font-medium"
             >
               Repositório e sugestões
             </a>
@@ -635,7 +675,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 inline-flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-white bg-[#0F172A] rounded-lg shadow-lg max-w-[calc(100vw-3rem)]"
+          className="fixed bottom-6 right-6 z-50 inline-flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-white bg-[#0F172A] dark:bg-[#1E293B] dark:border dark:border-[#334155] rounded-lg shadow-lg max-w-[calc(100vw-3rem)]"
         >
           <CheckCircle2
             className="w-4 h-4 text-[#34D399] shrink-0"

@@ -42,49 +42,49 @@ const PREVIEW_LAYER_STYLES: Record<
   { tag: string; bg: string; border: string }
 > = {
   papel: {
-    tag: 'text-[#475569]',
-    bg: 'bg-[#F8FAFC]',
-    border: 'border-[#E2E6EC]',
+    tag: 'text-[#334155] dark:text-[#CBD5E1]',
+    bg: 'bg-[#F8FAFC] dark:bg-[#1E293B]/60',
+    border: 'border-[#CFD8E6] dark:border-[#28364C]',
   },
   objetivo: {
-    tag: 'text-[#1E40AF]',
-    bg: 'bg-[#EFF6FF]/60',
-    border: 'border-[#BFDBFE]/80',
+    tag: 'text-[#1E40AF] dark:text-[#93C5FD]',
+    bg: 'bg-[#EFF6FF]/60 dark:bg-[#1E3A8A]/25',
+    border: 'border-[#BFDBFE]/80 dark:border-[#3B82F6]/40',
   },
   contexto: {
-    tag: 'text-[#115E59]',
-    bg: 'bg-[#F0FDFA]/60',
-    border: 'border-[#99F6E4]/80',
+    tag: 'text-[#115E59] dark:text-[#5EEAD4]',
+    bg: 'bg-[#F0FDFA]/60 dark:bg-[#134E4A]/25',
+    border: 'border-[#99F6E4]/80 dark:border-[#14B8A6]/40',
   },
   restricoes: {
-    tag: 'text-[#9F1239]',
-    bg: 'bg-[#FFF1F2]/60',
-    border: 'border-[#FECDD3]/80',
+    tag: 'text-[#9F1239] dark:text-[#FDA4AF]',
+    bg: 'bg-[#FFF1F2]/60 dark:bg-[#881337]/25',
+    border: 'border-[#FECDD3]/80 dark:border-[#F43F5E]/40',
   },
   delimitadores: {
-    tag: 'text-[#334155]',
-    bg: 'bg-[#F1F5F9]/80',
-    border: 'border-[#CBD5E1]/80',
+    tag: 'text-[#334155] dark:text-[#CBD5E1]',
+    bg: 'bg-[#F1F5F9]/80 dark:bg-[#1E293B]/90',
+    border: 'border-[#CBD5E1]/80 dark:border-[#475569]',
   },
   exemplos: {
-    tag: 'text-[#854D0E]',
-    bg: 'bg-[#FEFCE8]/70',
-    border: 'border-[#FDE047]/70',
+    tag: 'text-[#854D0E] dark:text-[#FDE047]',
+    bg: 'bg-[#FEFCE8]/70 dark:bg-[#713F12]/25',
+    border: 'border-[#FDE047]/70 dark:border-[#EAB308]/40',
   },
   saida: {
-    tag: 'text-[#3730A3]',
-    bg: 'bg-[#EEF2FF]/70',
-    border: 'border-[#C7D2FE]/80',
+    tag: 'text-[#3730A3] dark:text-[#A5B4FC]',
+    bg: 'bg-[#EEF2FF]/70 dark:bg-[#312E81]/30',
+    border: 'border-[#C7D2FE]/80 dark:border-[#6366F1]/40',
   },
   verificacao: {
-    tag: 'text-[#065F46]',
-    bg: 'bg-[#ECFDF5]/60',
-    border: 'border-[#A7F3D0]/80',
+    tag: 'text-[#065F46] dark:text-[#6EE7B7]',
+    bg: 'bg-[#ECFDF5]/60 dark:bg-[#064E3B]/25',
+    border: 'border-[#A7F3D0]/80 dark:border-[#10B981]/40',
   },
   estilo_humano: {
-    tag: 'text-[#1D4ED8]',
-    bg: 'bg-[#EFF6FF]/50',
-    border: 'border-[#BFDBFE]/70',
+    tag: 'text-[#1D4ED8] dark:text-[#60A5FA]',
+    bg: 'bg-[#EFF6FF]/50 dark:bg-[#1E3A8A]/20',
+    border: 'border-[#BFDBFE]/70 dark:border-[#3B82F6]/40',
   },
 };
 
@@ -245,8 +245,8 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
 
   const fieldHighlightClass = (key: LayerKey) =>
     highlightedField === key
-      ? 'ring-2 ring-[#1D4ED8] bg-white border-[#1D4ED8]'
-      : 'bg-[#F7F8FA] border-[#E2E6EC] focus:ring-2 focus:ring-[#1D4ED8] focus:bg-white';
+      ? 'ring-2 ring-[#1D4ED8] dark:ring-[#60A5FA] bg-white dark:bg-[#111827] border-[#1D4ED8] dark:border-[#60A5FA]'
+      : 'bg-[#F8F9FB] dark:bg-[#0A0F1C] border-[#CFD8E6] dark:border-[#28364C] focus:ring-2 focus:ring-[#1D4ED8] dark:focus:ring-[#60A5FA] focus:bg-white dark:focus:bg-[#0A0F1C]';
 
   const renderExampleToggle = (layer: LayerKey) => {
     const pillar = PILLARS.find((p) => p.id === layer);
@@ -257,7 +257,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
         <button
           type="button"
           onClick={() => setOpenExample(isOpen ? null : layer)}
-          className="text-[11px] font-medium text-[#1D4ED8] hover:underline cursor-pointer whitespace-nowrap"
+          className="text-[11px] font-medium text-[#1D4ED8] dark:text-[#60A5FA] hover:underline cursor-pointer whitespace-nowrap"
         >
           {isOpen ? 'Ocultar exemplo' : 'Ver exemplo'}
         </button>
@@ -270,22 +270,22 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
     const pillar = PILLARS.find((p) => p.id === layer);
     if (!pillar) return null;
     return (
-      <div className="grid sm:grid-cols-2 gap-2.5 mt-2 p-3 rounded-lg bg-[#FAFBFC] border border-[#E2E6EC] text-xs">
+      <div className="grid sm:grid-cols-2 gap-2.5 mt-2 p-3 rounded-lg bg-[#F4F7FA] dark:bg-[#0D1424] border border-[#CFD8E6] dark:border-[#28364C] text-xs">
         <div>
-          <span className="inline-flex items-center gap-1 font-semibold text-[#9F1239] mb-1">
+          <span className="inline-flex items-center gap-1 font-semibold text-[#9F1239] dark:text-[#FDA4AF] mb-1">
             <XCircle className="w-3 h-3" aria-hidden="true" />
             Vago
           </span>
-          <p className="font-mono text-[11px] text-[#475569] leading-relaxed">
+          <p className="font-mono text-[11px] text-[#334155] dark:text-[#CBD5E1] leading-relaxed">
             {pillar.badExample}
           </p>
         </div>
         <div>
-          <span className="inline-flex items-center gap-1 font-semibold text-[#065F46] mb-1">
+          <span className="inline-flex items-center gap-1 font-semibold text-[#065F46] dark:text-[#6EE7B7] mb-1">
             <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
             Preciso
           </span>
-          <p className="font-mono text-[11px] text-[#0F172A] leading-relaxed whitespace-pre-wrap">
+          <p className="font-mono text-[11px] text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed whitespace-pre-wrap">
             {pillar.goodExample}
           </p>
         </div>
@@ -296,17 +296,17 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
   return (
     <section
       id="montador"
-      className="max-w-[1200px] mx-auto px-6 py-20 border-t border-[#E2E6EC] scroll-mt-20"
+      className="max-w-[1200px] mx-auto px-6 py-20 border-t border-[#CFD8E6] dark:border-[#28364C] scroll-mt-20"
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
         <div className="max-w-2xl">
-          <p className="text-sm font-medium text-[#1D4ED8] mb-2">
+          <p className="text-sm font-medium text-[#526277] dark:text-[#94A3B8] mb-2 font-mono">
             04. Montador prático
           </p>
-          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-[#0F172A] text-balance">
+          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] text-balance">
             Monte e teste seu prompt antes de enviar
           </h2>
-          <p className="text-xs text-[#64748B] mt-2">
+          <p className="text-xs text-[#526277] dark:text-[#94A3B8] mt-2">
             Rascunho salvo automaticamente neste navegador a cada edição.
           </p>
         </div>
@@ -314,28 +314,28 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
           <button
             type="button"
             onClick={() => handleLoadQuickTemplate(0)}
-            className="px-3 py-2 text-xs font-medium text-[#475569] bg-white border border-[#E2E6EC] hover:border-[#CBD5E1] hover:text-[#0F172A] rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
+            className="px-3 py-2 text-xs font-medium text-[#334155] dark:text-[#CBD5E1] bg-white dark:bg-[#111A2B] border border-[#CFD8E6] dark:border-[#28364C] hover:border-[#94A3B8] dark:hover:border-[#475569] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
           >
             Revisão de código
           </button>
           <button
             type="button"
             onClick={() => handleLoadQuickTemplate(4)}
-            className="px-3 py-2 text-xs font-medium text-[#475569] bg-white border border-[#E2E6EC] hover:border-[#CBD5E1] hover:text-[#0F172A] rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
+            className="px-3 py-2 text-xs font-medium text-[#334155] dark:text-[#CBD5E1] bg-white dark:bg-[#111A2B] border border-[#CFD8E6] dark:border-[#28364C] hover:border-[#94A3B8] dark:hover:border-[#475569] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
           >
             Humanizar texto
           </button>
           <button
             type="button"
             onClick={() => handleLoadQuickTemplate(2)}
-            className="px-3 py-2 text-xs font-medium text-[#475569] bg-white border border-[#E2E6EC] hover:border-[#CBD5E1] hover:text-[#0F172A] rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
+            className="px-3 py-2 text-xs font-medium text-[#334155] dark:text-[#CBD5E1] bg-white dark:bg-[#111A2B] border border-[#CFD8E6] dark:border-[#28364C] hover:border-[#94A3B8] dark:hover:border-[#475569] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
           >
             Extração JSON
           </button>
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#475569] hover:text-[#0F172A] rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             Limpar
@@ -343,14 +343,14 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
         </div>
       </div>
 
-      <div className="lg:hidden flex items-center gap-1 p-1 bg-[#F1F4F8] rounded-lg mb-6">
+      <div className="lg:hidden flex items-center gap-1 p-1 bg-[#E8EEF5] dark:bg-[#162033] rounded-lg mb-6">
         <button
           type="button"
           onClick={() => setMobileTab('editar')}
           className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors min-h-[44px] cursor-pointer ${
             mobileTab === 'editar'
-              ? 'bg-white text-[#0F172A] shadow-sm'
-              : 'text-[#475569]'
+              ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-[#F1F5F9] shadow-sm'
+              : 'text-[#334155] dark:text-[#CBD5E1]'
           }`}
         >
           Editar campos
@@ -360,8 +360,8 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
           onClick={() => setMobileTab('previa')}
           className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors min-h-[44px] cursor-pointer ${
             mobileTab === 'previa'
-              ? 'bg-white text-[#0F172A] shadow-sm'
-              : 'text-[#475569]'
+              ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-[#F1F5F9] shadow-sm'
+              : 'text-[#334155] dark:text-[#CBD5E1]'
           }`}
         >
           Prévia ({analysis.essentialMetCount}/{analysis.essentialTotalCount})
@@ -370,15 +370,15 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
 
       <div className="grid lg:grid-cols-12 gap-8 items-start">
         <div
-          className={`lg:col-span-7 bg-white border border-[#E2E6EC] rounded-xl p-6 md:p-7 space-y-5 ${
+          className={`lg:col-span-7 bg-white dark:bg-[#111A2B] border border-[#CFD8E6] dark:border-[#28364C] rounded-xl p-6 md:p-7 space-y-5 ${
             mobileTab === 'editar' ? 'block' : 'hidden lg:block'
           }`}
         >
-          <div className="grid sm:grid-cols-12 gap-4 pb-5 border-b border-[#E2E6EC] items-end">
+          <div className="grid sm:grid-cols-12 gap-4 pb-5 border-b border-[#CFD8E6] dark:border-[#28364C] items-end">
             <div className="sm:col-span-7">
               <label
                 htmlFor="prompt-title"
-                className="block text-xs font-semibold text-[#475569] mb-1.5"
+                className="block text-xs font-semibold text-[#334155] dark:text-[#CBD5E1] mb-1.5"
               >
                 Nome deste prompt
               </label>
@@ -388,7 +388,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                 value={draft.title}
                 onChange={(e) => updateField('title', e.target.value)}
                 placeholder="Ex.: Revisão de PR de pagamentos"
-                className="w-full px-3 py-2 text-sm text-[#0F172A] bg-[#F7F8FA] border border-[#E2E6EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:bg-white transition-colors min-h-[40px]"
+                className="w-full px-3 py-2 text-sm text-[#0F172A] dark:text-[#F1F5F9] bg-[#F8F9FB] dark:bg-[#0A0F1C] border border-[#CFD8E6] dark:border-[#28364C] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:bg-white dark:focus:bg-[#0A0F1C] transition-colors min-h-[40px]"
               />
             </div>
 
@@ -397,7 +397,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                 type="button"
                 onClick={() => onSaveToLibrary(draft)}
                 disabled={!analysis.assembled}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-[#1D4ED8] bg-[#EFF6FF] hover:bg-[#DBEAFE] rounded-lg transition-colors cursor-pointer disabled:opacity-40 whitespace-nowrap min-h-[40px]"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-[#1D4ED8] dark:text-[#60A5FA] bg-[#EFF6FF] dark:bg-[#1E3A8A]/30 hover:bg-[#DBEAFE] dark:hover:bg-[#1E3A8A]/50 rounded-lg transition-colors cursor-pointer disabled:opacity-40 whitespace-nowrap min-h-[40px]"
               >
                 <BookmarkPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
                 Salvar na biblioteca
@@ -407,18 +407,18 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <span className="block text-xs font-semibold text-[#475569] mb-1.5">
+              <span className="block text-xs font-semibold text-[#334155] dark:text-[#CBD5E1] mb-1.5">
                 Estrutura de delimitadores
               </span>
-              <div className="flex items-center gap-1 p-1 bg-[#F1F4F8] rounded-lg">
+              <div className="flex items-center gap-1 p-1 bg-[#E8EEF5] dark:bg-[#162033] rounded-lg">
                 <button
                   type="button"
                   aria-pressed={draft.formatStyle === 'xml'}
                   onClick={() => updateField('formatStyle', 'xml')}
                   className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap min-h-[36px] ${
                     draft.formatStyle === 'xml'
-                      ? 'bg-white text-[#0F172A] shadow-sm'
-                      : 'text-[#475569] hover:text-[#0F172A]'
+                      ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-[#F1F5F9] shadow-sm'
+                      : 'text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
                   }`}
                 >
                   Tags XML
@@ -429,8 +429,8 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                   onClick={() => updateField('formatStyle', 'markdown')}
                   className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap min-h-[36px] ${
                     draft.formatStyle === 'markdown'
-                      ? 'bg-white text-[#0F172A] shadow-sm'
-                      : 'text-[#475569] hover:text-[#0F172A]'
+                      ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-[#F1F5F9] shadow-sm'
+                      : 'text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
                   }`}
                 >
                   Markdown limpo
@@ -439,10 +439,10 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
             </div>
 
             <div>
-              <span className="block text-xs font-semibold text-[#475569] mb-1.5">
+              <span className="block text-xs font-semibold text-[#334155] dark:text-[#CBD5E1] mb-1.5">
                 Tipo de modelo (global)
               </span>
-              <div className="grid grid-cols-3 gap-1 p-1 bg-[#F1F4F8] rounded-lg">
+              <div className="grid grid-cols-3 gap-1 p-1 bg-[#E8EEF5] dark:bg-[#162033] rounded-lg">
                 {(['padrao', 'raciocinio', 'agente'] as ModelType[]).map(
                   (type) => (
                     <button
@@ -452,8 +452,8 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                       onClick={() => onModelChange(type)}
                       className={`py-1.5 px-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap min-h-[36px] ${
                         draft.modelType === type
-                          ? 'bg-white text-[#0F172A] shadow-sm'
-                          : 'text-[#475569] hover:text-[#0F172A]'
+                          ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-[#F1F5F9] shadow-sm'
+                          : 'text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
                       }`}
                     >
                       {MODEL_LABELS[type].short}
@@ -464,12 +464,12 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
             </div>
           </div>
 
-          <p className="text-xs text-[#64748B] -mt-2">
+          <p className="text-xs text-[#526277] dark:text-[#94A3B8] -mt-2">
             {MODEL_LABELS[draft.modelType].examples} —{' '}
             {getModelAdvice(draft.modelType)}
           </p>
 
-          <label className="flex items-start gap-3 p-3.5 rounded-lg border border-[#E2E6EC] bg-[#FAFBFC] hover:border-[#CBD5E1] transition-colors cursor-pointer">
+          <label className="flex items-start gap-3 p-3.5 rounded-lg border border-[#CFD8E6] dark:border-[#28364C] bg-[#F4F7FA] dark:bg-[#0D1424] hover:border-[#94A3B8] dark:hover:border-[#475569] transition-colors cursor-pointer">
             <input
               type="checkbox"
               checked={Boolean(draft.includeHumanizer)}
@@ -479,10 +479,10 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
               className="mt-0.5 w-4 h-4 accent-[#1D4ED8] cursor-pointer shrink-0"
             />
             <span className="text-xs leading-relaxed">
-              <strong className="font-semibold text-[#0F172A] block">
+              <strong className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] block">
                 Anexar regras de humanização automaticamente
               </strong>
-              <span className="text-[#475569]">
+              <span className="text-[#334155] dark:text-[#CBD5E1]">
                 Adiciona um bloco pedindo ritmo variado, ideia principal logo na
                 primeira frase, voz ativa e corte de conectores robóticos.
               </span>
@@ -494,7 +494,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
               <div className="flex items-baseline justify-between gap-2 mb-1.5">
                 <label
                   htmlFor="field-objetivo"
-                  className="text-xs font-semibold text-[#0F172A]"
+                  className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
                 >
                   01. Objetivo observável
                 </label>
@@ -507,7 +507,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                 value={draft.objetivo}
                 onChange={(e) => updateField('objetivo', e.target.value)}
                 placeholder="O que precisa existir ao final (ex.: resumo executivo para decidir o orçamento de Q4)."
-                className={`w-full px-3 py-2.5 text-sm text-[#0F172A] border rounded-lg focus:outline-none transition-colors resize-y ${fieldHighlightClass('objetivo')}`}
+                className={`w-full px-3 py-2.5 text-sm text-[#0F172A] dark:text-[#F1F5F9] border rounded-lg focus:outline-none transition-colors resize-y ${fieldHighlightClass('objetivo')}`}
               />
               {renderExampleBox('objetivo')}
             </div>
@@ -516,7 +516,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
               <div className="flex items-baseline justify-between gap-2 mb-1.5">
                 <label
                   htmlFor="field-contexto"
-                  className="text-xs font-semibold text-[#0F172A]"
+                  className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
                 >
                   02. Contexto curado
                 </label>
@@ -529,7 +529,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                 value={draft.contexto}
                 onChange={(e) => updateField('contexto', e.target.value)}
                 placeholder="Público, stack, histórico útil e restrições que a IA não adivinharia."
-                className={`w-full px-3 py-2.5 text-sm text-[#0F172A] border rounded-lg focus:outline-none transition-colors resize-y ${fieldHighlightClass('contexto')}`}
+                className={`w-full px-3 py-2.5 text-sm text-[#0F172A] dark:text-[#F1F5F9] border rounded-lg focus:outline-none transition-colors resize-y ${fieldHighlightClass('contexto')}`}
               />
               {renderExampleBox('contexto')}
             </div>
@@ -537,10 +537,10 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
             <div>
               <label
                 htmlFor="field-papel"
-                className="flex items-baseline justify-between gap-2 text-xs font-semibold text-[#0F172A] mb-1.5"
+                className="flex items-baseline justify-between gap-2 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] mb-1.5"
               >
                 <span>Papel técnico (opcional)</span>
-                <span className="font-normal text-[#64748B]">
+                <span className="font-normal text-[#526277] dark:text-[#94A3B8]">
                   Curto e funcional, sem elogios
                 </span>
               </label>
@@ -550,7 +550,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                 value={draft.papel}
                 onChange={(e) => updateField('papel', e.target.value)}
                 placeholder="Ex.: Revisor de segurança focado em aplicações web"
-                className="w-full px-3 py-2 text-sm text-[#0F172A] bg-[#F7F8FA] border border-[#E2E6EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:bg-white transition-colors"
+                className="w-full px-3 py-2 text-sm text-[#0F172A] dark:text-[#F1F5F9] bg-[#F8F9FB] dark:bg-[#0A0F1C] border border-[#CFD8E6] dark:border-[#28364C] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:bg-white dark:focus:bg-[#0A0F1C] transition-colors"
               />
             </div>
 
@@ -558,7 +558,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
               <div className="flex items-baseline justify-between gap-2 mb-1.5">
                 <label
                   htmlFor="field-restricoes"
-                  className="text-xs font-semibold text-[#0F172A]"
+                  className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
                 >
                   03. Restrições e anti-objetivos
                 </label>
@@ -571,7 +571,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                 value={draft.restricoes}
                 onChange={(e) => updateField('restricoes', e.target.value)}
                 placeholder="Limites numéricos e o que evitar (ex.: máx. 180 palavras; não altere a API)."
-                className={`w-full px-3 py-2.5 text-sm text-[#0F172A] border rounded-lg focus:outline-none transition-colors resize-y ${fieldHighlightClass('restricoes')}`}
+                className={`w-full px-3 py-2.5 text-sm text-[#0F172A] dark:text-[#F1F5F9] border rounded-lg focus:outline-none transition-colors resize-y ${fieldHighlightClass('restricoes')}`}
               />
               {renderExampleBox('restricoes')}
             </div>
@@ -580,7 +580,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
               <div className="flex items-baseline justify-between gap-2 mb-1.5">
                 <label
                   htmlFor="field-entrada"
-                  className="text-xs font-semibold text-[#0F172A]"
+                  className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
                 >
                   04. Dados de entrada
                 </label>
@@ -593,7 +593,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                 value={draft.entrada}
                 onChange={(e) => updateField('entrada', e.target.value)}
                 placeholder="Cole o material bruto (texto, código, CSV ou caminho de arquivo). Será isolado das ordens."
-                className={`w-full px-3 py-2.5 font-mono text-xs text-[#0F172A] border rounded-lg focus:outline-none transition-colors resize-y ${fieldHighlightClass('delimitadores')}`}
+                className={`w-full px-3 py-2.5 font-mono text-xs text-[#0F172A] dark:text-[#F1F5F9] border rounded-lg focus:outline-none transition-colors resize-y ${fieldHighlightClass('delimitadores')}`}
               />
               {renderExampleBox('delimitadores')}
             </div>
@@ -602,11 +602,11 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
               <div className="flex items-baseline justify-between gap-2 mb-1.5">
                 <label
                   htmlFor="field-exemplos"
-                  className="text-xs font-semibold text-[#0F172A]"
+                  className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
                 >
                   05. Exemplos de calibração (Few-Shot)
                   {draft.modelType === 'raciocinio' && (
-                    <span className="font-normal text-[#64748B] ml-1.5">
+                    <span className="font-normal text-[#526277] dark:text-[#94A3B8] ml-1.5">
                       — opcional neste modelo
                     </span>
                   )}
@@ -620,7 +620,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                 value={draft.exemplos}
                 onChange={(e) => updateField('exemplos', e.target.value)}
                 placeholder="Ex.: Entrada: ... -> Saída esperada: ..."
-                className={`w-full px-3 py-2.5 font-mono text-xs text-[#0F172A] border rounded-lg focus:outline-none transition-colors resize-y ${fieldHighlightClass('exemplos')}`}
+                className={`w-full px-3 py-2.5 font-mono text-xs text-[#0F172A] dark:text-[#F1F5F9] border rounded-lg focus:outline-none transition-colors resize-y ${fieldHighlightClass('exemplos')}`}
               />
               {renderExampleBox('exemplos')}
             </div>
@@ -629,7 +629,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
               <div className="flex items-baseline justify-between gap-2 mb-1.5">
                 <label
                   htmlFor="field-saida"
-                  className="text-xs font-semibold text-[#0F172A]"
+                  className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
                 >
                   06. Contrato de saída
                 </label>
@@ -642,7 +642,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                 value={draft.saida}
                 onChange={(e) => updateField('saida', e.target.value)}
                 placeholder="Tabela, JSON, seções exatas ou texto pronto sem introdução."
-                className={`w-full px-3 py-2.5 text-sm text-[#0F172A] border rounded-lg focus:outline-none transition-colors resize-y ${fieldHighlightClass('saida')}`}
+                className={`w-full px-3 py-2.5 text-sm text-[#0F172A] dark:text-[#F1F5F9] border rounded-lg focus:outline-none transition-colors resize-y ${fieldHighlightClass('saida')}`}
               />
               {renderExampleBox('saida')}
             </div>
@@ -651,7 +651,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
               <div className="flex items-baseline justify-between gap-2 mb-1.5">
                 <label
                   htmlFor="field-verificacao"
-                  className="text-xs font-semibold text-[#0F172A]"
+                  className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
                 >
                   07. Verificação e incerteza
                 </label>
@@ -664,7 +664,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                 value={draft.verificacao}
                 onChange={(e) => updateField('verificacao', e.target.value)}
                 placeholder='Ex.: Se faltar dado, escreva "Não informado". Liste premissas ao final.'
-                className={`w-full px-3 py-2.5 text-sm text-[#0F172A] border rounded-lg focus:outline-none transition-colors resize-y ${fieldHighlightClass('verificacao')}`}
+                className={`w-full px-3 py-2.5 text-sm text-[#0F172A] dark:text-[#F1F5F9] border rounded-lg focus:outline-none transition-colors resize-y ${fieldHighlightClass('verificacao')}`}
               />
               {renderExampleBox('verificacao')}
             </div>
@@ -676,13 +676,13 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
             mobileTab === 'previa' ? 'block' : 'hidden lg:block'
           }`}
         >
-          <div className="bg-white border border-[#E2E6EC] rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#E2E6EC] flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-white dark:bg-[#111A2B] border border-[#CFD8E6] dark:border-[#28364C] rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#CFD8E6] dark:border-[#28364C] flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="font-sans text-sm font-semibold text-[#0F172A]">
+                <h3 className="font-sans text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                   Prévia por camadas
                 </h3>
-                <p className="text-xs text-[#64748B] font-mono tabular-nums mt-0.5">
+                <p className="text-xs text-[#526277] dark:text-[#94A3B8] font-mono tabular-nums mt-0.5">
                   {analysis.estimatedWords} palavras ·{' '}
                   {draft.formatStyle === 'xml' ? 'XML' : 'Markdown'}
                 </p>
@@ -693,7 +693,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                   onClick={handleShareLink}
                   disabled={!analysis.assembled}
                   title="Copiar link com este prompt"
-                  className="p-2 text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F4F8] rounded-md transition-colors disabled:opacity-40 cursor-pointer"
+                  className="p-2 text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#E8EEF5] dark:hover:bg-[#162033] rounded-md transition-colors disabled:opacity-40 cursor-pointer"
                   aria-label="Copiar link compartilhável"
                 >
                   <Share2 className="w-4 h-4" aria-hidden="true" />
@@ -703,7 +703,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                   onClick={() => handleDownload('md')}
                   disabled={!analysis.assembled}
                   title="Baixar como .md"
-                  className="px-2 py-1.5 text-[11px] font-mono font-medium text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F4F8] rounded-md transition-colors disabled:opacity-40 cursor-pointer"
+                  className="px-2 py-1.5 text-[11px] font-mono font-medium text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#E8EEF5] dark:hover:bg-[#162033] rounded-md transition-colors disabled:opacity-40 cursor-pointer"
                   aria-label="Baixar prompt em Markdown"
                 >
                   .md
@@ -713,7 +713,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                   onClick={() => handleDownload('txt')}
                   disabled={!analysis.assembled}
                   title="Baixar como .txt"
-                  className="px-2 py-1.5 text-[11px] font-mono font-medium text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F4F8] rounded-md transition-colors disabled:opacity-40 cursor-pointer"
+                  className="px-2 py-1.5 text-[11px] font-mono font-medium text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#E8EEF5] dark:hover:bg-[#162033] rounded-md transition-colors disabled:opacity-40 cursor-pointer"
                   aria-label="Baixar prompt em texto puro"
                 >
                   .txt
@@ -722,7 +722,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                   type="button"
                   onClick={handleCopy}
                   disabled={!analysis.assembled}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg transition-colors disabled:opacity-40 cursor-pointer whitespace-nowrap min-h-[38px]"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-[#1D4ED8] dark:bg-[#2563EB] hover:bg-[#1E40AF] dark:hover:bg-[#1D4ED8] rounded-lg transition-colors disabled:opacity-40 cursor-pointer whitespace-nowrap min-h-[38px]"
                 >
                   {copied ? (
                     <Check className="w-3.5 h-3.5" aria-hidden="true" />
@@ -734,7 +734,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
               </div>
             </div>
 
-            <div className="p-4 bg-[#FAFBFC] max-h-[360px] overflow-y-auto space-y-2.5">
+            <div className="p-4 bg-[#F4F7FA] dark:bg-[#0D1424] max-h-[360px] overflow-y-auto space-y-2.5">
               {previewSections.length > 0 ? (
                 previewSections.map((sec) => {
                   const st = PREVIEW_LAYER_STYLES[sec.layer];
@@ -743,7 +743,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                       key={sec.tag}
                       className={`rounded-lg border p-3 ${st.bg} ${st.border}`}
                     >
-                      <pre className="font-mono text-xs leading-relaxed text-[#0F172A] whitespace-pre-wrap break-words">
+                      <pre className="font-mono text-xs leading-relaxed text-[#0F172A] dark:text-[#F1F5F9] whitespace-pre-wrap break-words">
                         {draft.formatStyle === 'xml' ? (
                           <>
                             <span className={`font-semibold ${st.tag}`}>
@@ -770,7 +770,7 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                   );
                 })
               ) : (
-                <p className="text-sm text-[#64748B] py-8 text-center">
+                <p className="text-sm text-[#526277] dark:text-[#94A3B8] py-8 text-center">
                   Preencha os campos ao lado ou carregue um modelo pronto para
                   ver o prompt montado.
                 </p>
@@ -778,16 +778,16 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
             </div>
           </div>
 
-          <div className="bg-white border border-[#E2E6EC] rounded-xl p-5">
-            <div className="flex items-baseline justify-between gap-2 pb-3 mb-3 border-b border-[#E2E6EC]">
-              <h3 className="font-sans text-sm font-semibold text-[#0F172A]">
+          <div className="bg-white dark:bg-[#111A2B] border border-[#CFD8E6] dark:border-[#28364C] rounded-xl p-5">
+            <div className="flex items-baseline justify-between gap-2 pb-3 mb-3 border-b border-[#CFD8E6] dark:border-[#28364C]">
+              <h3 className="font-sans text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                 Checklist estrutural
               </h3>
-              <span className="font-mono text-xs font-semibold text-[#047857] tabular-nums">
+              <span className="font-mono text-xs font-semibold text-[#047857] dark:text-[#34D399] tabular-nums">
                 {analysis.essentialMetCount}/{analysis.essentialTotalCount}{' '}
                 essenciais
                 {analysis.optionalTotalCount > 0 && (
-                  <span className="text-[#64748B] font-normal">
+                  <span className="text-[#526277] dark:text-[#94A3B8] font-normal">
                     {' '}
                     · {analysis.optionalTotalCount} opcional
                     {analysis.optionalCompletedCount > 0 ? ' (ok)' : ''}
@@ -802,26 +802,26 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                   <button
                     type="button"
                     onClick={() => focusAndFlash(check.id)}
-                    className="w-full text-left flex items-start gap-2.5 text-xs leading-snug p-1.5 -mx-1.5 rounded-lg hover:bg-[#F7F8FA] transition-colors cursor-pointer"
+                    className="w-full text-left flex items-start gap-2.5 text-xs leading-snug p-1.5 -mx-1.5 rounded-lg hover:bg-[#E8EEF5] dark:hover:bg-[#162033] transition-colors cursor-pointer"
                   >
                     {check.status === 'ok' ? (
                       <CheckCircle2
-                        className="w-4 h-4 text-[#047857] shrink-0 mt-0.5"
+                        className="w-4 h-4 text-[#047857] dark:text-[#34D399] shrink-0 mt-0.5"
                         aria-hidden="true"
                       />
                     ) : check.optional ? (
                       <Circle
-                        className="w-4 h-4 text-[#CBD5E1] shrink-0 mt-0.5"
+                        className="w-4 h-4 text-[#CBD5E1] dark:text-[#475569] shrink-0 mt-0.5"
                         aria-hidden="true"
                       />
                     ) : check.status === 'partial' ? (
                       <AlertCircle
-                        className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5"
+                        className="w-4 h-4 text-[#B45309] dark:text-[#FBBF24] shrink-0 mt-0.5"
                         aria-hidden="true"
                       />
                     ) : (
                       <Circle
-                        className="w-4 h-4 text-[#CBD5E1] shrink-0 mt-0.5"
+                        className="w-4 h-4 text-[#CBD5E1] dark:text-[#475569] shrink-0 mt-0.5"
                         aria-hidden="true"
                       />
                     )}
@@ -829,22 +829,22 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
                       <span
                         className={`font-medium ${
                           check.status === 'ok'
-                            ? 'text-[#0F172A]'
-                            : 'text-[#475569]'
+                            ? 'text-[#0F172A] dark:text-[#F1F5F9]'
+                            : 'text-[#334155] dark:text-[#CBD5E1]'
                         }`}
                       >
                         {check.label}
                         {check.optional && (
-                          <span className="font-normal text-[#64748B] ml-1">
+                          <span className="font-normal text-[#526277] dark:text-[#94A3B8] ml-1">
                             (opcional)
                           </span>
                         )}
                       </span>
-                      <span className="block text-[#64748B] mt-0.5">
+                      <span className="block text-[#526277] dark:text-[#94A3B8] mt-0.5">
                         {check.detail}
                       </span>
                     </span>
-                    <span className="text-[11px] text-[#1D4ED8] shrink-0 self-center">
+                    <span className="text-[11px] text-[#1D4ED8] dark:text-[#60A5FA] shrink-0 self-center">
                       Ir
                     </span>
                   </button>
@@ -854,8 +854,8 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
           </div>
 
           {analysis.alerts.length > 0 && (
-            <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl p-5 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#92400E]">
+            <div className="bg-[#FFFBEB] dark:bg-[#78350F]/25 border border-[#FDE68A] dark:border-[#F59E0B]/40 rounded-xl p-5 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#92400E] dark:text-[#FCD34D]">
                 <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>
                   {analysis.alerts.length === 1
@@ -866,10 +866,10 @@ export const PromptBuilder: React.FC<PromptBuilderProps> = ({
               {analysis.alerts.map((alert) => (
                 <div
                   key={alert.id}
-                  className="text-xs leading-relaxed border-t border-[#FDE68A]/70 pt-2.5 first:border-t-0 first:pt-0"
+                  className="text-xs leading-relaxed border-t border-[#FDE68A]/70 dark:border-[#F59E0B]/30 pt-2.5 first:border-t-0 first:pt-0"
                 >
-                  <p className="font-semibold text-[#78350F]">{alert.title}</p>
-                  <p className="text-[#92400E]/90 mt-0.5">{alert.fix}</p>
+                  <p className="font-semibold text-[#78350F] dark:text-[#FEF3C7]">{alert.title}</p>
+                  <p className="text-[#92400E]/90 dark:text-[#FDE68A] mt-0.5">{alert.fix}</p>
                 </div>
               ))}
             </div>

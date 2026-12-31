@@ -98,25 +98,25 @@ export const AnatomyLab: React.FC<AnatomyLabProps> = ({
   return (
     <section
       id="anatomia"
-      className="max-w-[1200px] mx-auto px-6 py-20 border-t border-[#E2E6EC] scroll-mt-20"
+      className="max-w-[1200px] mx-auto px-6 py-20 border-t border-[#CFD8E6] dark:border-[#28364C] scroll-mt-20"
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div className="max-w-2xl">
-          <p className="text-sm font-medium text-[#1D4ED8] mb-2">
+          <p className="text-sm font-medium text-[#526277] dark:text-[#94A3B8] mb-2 font-mono">
             02. Laboratório de anatomia
           </p>
-          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-[#0F172A] text-balance">
+          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] text-balance">
             Veja o mesmo pedido antes e depois da estrutura
           </h2>
         </div>
-        <p className="text-sm text-[#475569] max-w-sm leading-relaxed">
+        <p className="text-sm text-[#334155] dark:text-[#CBD5E1] max-w-sm leading-relaxed">
           Toque ou passe o mouse em qualquer falha prevista para destacar a
           camada que a resolve.
         </p>
       </div>
 
       <div
-        className="flex flex-wrap items-center gap-1 p-1 bg-[#EAECEF]/80 rounded-lg mb-6 w-fit max-w-full overflow-x-auto"
+        className="flex flex-wrap items-center gap-1 p-1 bg-[#E8EEF5] dark:bg-[#162033] rounded-lg mb-6 w-fit max-w-full overflow-x-auto"
         role="tablist"
         aria-label="Exemplos por área"
       >
@@ -129,8 +129,8 @@ export const AnatomyLab: React.FC<AnatomyLabProps> = ({
             onClick={() => handleScenarioChange(item.id)}
             className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[44px] ${
               item.id === scenario.id
-                ? 'bg-white text-[#0F172A] shadow-sm'
-                : 'text-[#475569] hover:text-[#0F172A]'
+                ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-[#F1F5F9] shadow-sm'
+                : 'text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
             }`}
           >
             {item.domain}
@@ -138,14 +138,14 @@ export const AnatomyLab: React.FC<AnatomyLabProps> = ({
         ))}
       </div>
 
-      <div className="lg:hidden flex items-center gap-1 p-1 bg-[#F1F4F8] rounded-lg mb-5">
+      <div className="lg:hidden flex items-center gap-1 p-1 bg-[#E8EEF5] dark:bg-[#162033] rounded-lg mb-5">
         <button
           type="button"
           onClick={() => setMobileView('vago')}
           className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors min-h-[44px] cursor-pointer ${
             mobileView === 'vago'
-              ? 'bg-white text-[#0F172A] shadow-sm'
-              : 'text-[#475569]'
+              ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-[#F1F5F9] shadow-sm'
+              : 'text-[#334155] dark:text-[#CBD5E1]'
           }`}
         >
           Pedido vago
@@ -155,8 +155,8 @@ export const AnatomyLab: React.FC<AnatomyLabProps> = ({
           onClick={() => setMobileView('estruturado')}
           className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors min-h-[44px] cursor-pointer ${
             mobileView === 'estruturado'
-              ? 'bg-white text-[#0F172A] shadow-sm'
-              : 'text-[#475569]'
+              ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-[#F1F5F9] shadow-sm'
+              : 'text-[#334155] dark:text-[#CBD5E1]'
           }`}
         >
           Estruturado
@@ -169,34 +169,34 @@ export const AnatomyLab: React.FC<AnatomyLabProps> = ({
             mobileView === 'vago' ? 'flex' : 'hidden lg:flex'
           }`}
         >
-          <div className="bg-white border border-[#E2E6EC] rounded-xl p-6 flex flex-col gap-4">
+          <div className="bg-white dark:bg-[#111A2B] border border-[#CFD8E6] dark:border-[#28364C] rounded-xl p-6 flex flex-col gap-4">
             <div>
-              <p className="text-xs text-[#64748B] mb-1">
+              <p className="text-xs text-[#526277] dark:text-[#94A3B8] mb-1">
                 {scenario.domain} · {scenario.goalSummary}
               </p>
-              <h3 className="text-xl font-semibold text-[#0F172A] leading-snug">
+              <h3 className="text-xl font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
                 {scenario.title}
               </h3>
             </div>
 
-            <div className="bg-[#FFF1F2]/70 border border-[#FECDD3] rounded-lg p-4">
-              <p className="text-xs font-semibold text-[#9F1239] mb-2">
+            <div className="bg-[#FFF1F2]/70 dark:bg-[#881337]/25 border border-[#FECDD3] dark:border-[#F43F5E]/40 rounded-lg p-4">
+              <p className="text-xs font-semibold text-[#9F1239] dark:text-[#FDA4AF] mb-2">
                 Como a maioria pede (prompt vago)
               </p>
-              <p className="font-mono text-xs leading-relaxed text-[#475569]">
+              <p className="font-mono text-xs leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
                 “{scenario.vaguePrompt}”
               </p>
             </div>
 
             <div>
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#B45309] mb-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#B45309] dark:text-[#FBBF24] mb-2">
                 <AlertTriangle
                   className="w-3.5 h-3.5 shrink-0"
                   aria-hidden="true"
                 />
                 <span>Falha provável</span>
               </div>
-              <p className="text-sm text-[#475569] leading-relaxed mb-3">
+              <p className="text-sm text-[#334155] dark:text-[#CBD5E1] leading-relaxed mb-3">
                 {scenario.predictedFailure}
               </p>
               <ul className="space-y-2 text-xs">
@@ -216,7 +216,7 @@ export const AnatomyLab: React.FC<AnatomyLabProps> = ({
                         className={`w-full text-left p-2.5 rounded-lg border transition-colors cursor-pointer ${
                           isActive
                             ? `${targetMeta.highlightBg} ${targetMeta.highlightBorder} ${targetMeta.highlightText}`
-                            : 'border-[#E2E6EC] bg-[#FAFBFC] text-[#475569] hover:border-[#CBD5E1]'
+                            : 'border-[#CFD8E6] dark:border-[#28364C] bg-[#F4F7FA] dark:bg-[#0D1424] text-[#334155] dark:text-[#CBD5E1] hover:border-[#94A3B8] dark:hover:border-[#475569]'
                         }`}
                       >
                         <span className="block leading-snug">{reason.text}</span>
@@ -231,11 +231,11 @@ export const AnatomyLab: React.FC<AnatomyLabProps> = ({
             </div>
           </div>
 
-          <div className="bg-white border border-[#E2E6EC] rounded-xl p-6 flex flex-col gap-3">
-            <h4 className="font-sans text-sm font-semibold text-[#0F172A]">
+          <div className="bg-white dark:bg-[#111A2B] border border-[#CFD8E6] dark:border-[#28364C] rounded-xl p-6 flex flex-col gap-3">
+            <h4 className="font-sans text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
               Ajuste fino ({MODEL_LABELS[modelType].short})
             </h4>
-            <div className="flex items-center gap-1 p-1 bg-[#F1F4F8] rounded-lg">
+            <div className="flex items-center gap-1 p-1 bg-[#E8EEF5] dark:bg-[#162033] rounded-lg">
               {(['padrao', 'raciocinio', 'agente'] as ModelType[]).map(
                 (type) => (
                   <button
@@ -245,8 +245,8 @@ export const AnatomyLab: React.FC<AnatomyLabProps> = ({
                     onClick={() => onModelChange(type)}
                     className={`flex-1 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[36px] ${
                       modelType === type
-                        ? 'bg-white text-[#0F172A] shadow-sm'
-                        : 'text-[#475569] hover:text-[#0F172A]'
+                        ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-[#F1F5F9] shadow-sm'
+                        : 'text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
                     }`}
                   >
                     {MODEL_LABELS[type].short}
@@ -254,8 +254,8 @@ export const AnatomyLab: React.FC<AnatomyLabProps> = ({
                 )
               )}
             </div>
-            <p className="text-sm text-[#475569] leading-relaxed">
-              <span className="font-medium text-[#0F172A]">
+            <p className="text-sm text-[#334155] dark:text-[#CBD5E1] leading-relaxed">
+              <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">
                 {MODEL_LABELS[modelType].subtitle}:{' '}
               </span>
               {scenario.modelAdaptations[modelType]}
@@ -264,19 +264,19 @@ export const AnatomyLab: React.FC<AnatomyLabProps> = ({
         </div>
 
         <div
-          className={`lg:col-span-8 bg-white border border-[#E2E6EC] rounded-xl flex-col overflow-hidden ${
+          className={`lg:col-span-8 bg-white dark:bg-[#111A2B] border border-[#CFD8E6] dark:border-[#28364C] rounded-xl flex-col overflow-hidden ${
             mobileView === 'estruturado' ? 'flex' : 'hidden lg:flex'
           }`}
         >
-          <div className="px-6 py-4 border-b border-[#E2E6EC] flex flex-wrap items-center justify-between gap-4">
+          <div className="px-6 py-4 border-b border-[#CFD8E6] dark:border-[#28364C] flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setActiveLayer('todas')}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[36px] ${
                   activeLayer === 'todas'
-                    ? 'bg-[#0F172A] text-white'
-                    : 'bg-[#F1F4F8] text-[#475569] hover:text-[#0F172A]'
+                    ? 'bg-[#0F172A] text-white dark:bg-[#F1F5F9] dark:text-[#0F172A]'
+                    : 'bg-[#E8EEF5] dark:bg-[#162033] text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
                 }`}
               >
                 Todas as camadas
@@ -292,7 +292,7 @@ export const AnatomyLab: React.FC<AnatomyLabProps> = ({
                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 border min-h-[36px] ${
                       isSelected
                         ? `${LAYER_META[layer].highlightBg} ${LAYER_META[layer].highlightBorder} ${LAYER_META[layer].highlightText}`
-                        : 'border-transparent bg-[#F1F4F8] text-[#475569] hover:text-[#0F172A]'
+                        : 'border-transparent bg-[#E8EEF5] dark:bg-[#162033] text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
                     }`}
                   >
                     {LAYER_META[layer].shortName}
@@ -305,11 +305,11 @@ export const AnatomyLab: React.FC<AnatomyLabProps> = ({
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#0F172A] bg-[#F1F4F8] hover:bg-[#E2E6EC] rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[38px]"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9] bg-[#E8EEF5] dark:bg-[#162033] hover:bg-[#DCE5F0] dark:hover:bg-[#1F2D45] rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[38px]"
               >
                 {copied ? (
                   <Check
-                    className="w-3.5 h-3.5 text-[#047857]"
+                    className="w-3.5 h-3.5 text-[#047857] dark:text-[#34D399]"
                     aria-hidden="true"
                   />
                 ) : (
@@ -324,7 +324,7 @@ export const AnatomyLab: React.FC<AnatomyLabProps> = ({
               <button
                 type="button"
                 onClick={handleOpenInBuilder}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#1D4ED8] bg-[#EFF6FF] hover:bg-[#DBEAFE] rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[38px]"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#1D4ED8] dark:text-[#60A5FA] bg-[#EFF6FF] dark:bg-[#1E3A8A]/30 hover:bg-[#DBEAFE] dark:hover:bg-[#1E3A8A]/50 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[38px]"
               >
                 Editar no montador
                 <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -332,7 +332,7 @@ export const AnatomyLab: React.FC<AnatomyLabProps> = ({
             </div>
           </div>
 
-          <div className="p-6 flex-1 space-y-3 bg-[#FAFBFC]">
+          <div className="p-6 flex-1 space-y-3 bg-[#F4F7FA] dark:bg-[#0D1424]">
             {scenario.blocks.map((block, index) => {
               const meta = LAYER_META[block.layer];
               const isHighlighted =
@@ -351,23 +351,23 @@ export const AnatomyLab: React.FC<AnatomyLabProps> = ({
                     isFocused
                       ? `${meta.highlightBg} ${meta.highlightBorder}`
                       : isHighlighted
-                        ? 'bg-white border-[#E2E6EC] hover:border-[#CBD5E1]'
-                        : 'bg-white/60 border-[#E2E6EC]/60 opacity-40 hover:opacity-80'
+                        ? 'bg-white dark:bg-[#111827] border-[#CFD8E6] dark:border-[#28364C] hover:border-[#94A3B8] dark:hover:border-[#475569]'
+                        : 'bg-white/60 dark:bg-[#111827]/50 border-[#CFD8E6]/60 dark:border-[#28364C]/60 opacity-40 hover:opacity-80'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                     <span
                       className={`text-xs font-semibold ${
-                        isFocused ? meta.highlightText : 'text-[#475569]'
+                        isFocused ? meta.highlightText : 'text-[#334155] dark:text-[#CBD5E1]'
                       }`}
                     >
                       {block.label}
                     </span>
-                    <span className="text-[11px] text-[#64748B]">
+                    <span className="text-[11px] text-[#526277] dark:text-[#94A3B8]">
                       {block.note}
                     </span>
                   </div>
-                  <pre className="font-mono text-xs sm:text-[13px] leading-relaxed text-[#0F172A] whitespace-pre-wrap break-words">
+                  <pre className="font-mono text-xs sm:text-[13px] leading-relaxed text-[#0F172A] dark:text-[#F1F5F9] whitespace-pre-wrap break-words">
                     {block.text}
                   </pre>
                 </button>
@@ -376,8 +376,8 @@ export const AnatomyLab: React.FC<AnatomyLabProps> = ({
           </div>
 
           {activeNoteBlock && (
-            <div className="px-6 py-4 border-t border-[#E2E6EC] bg-white text-sm text-[#475569]">
-              <strong className="text-[#0F172A] font-semibold">
+            <div className="px-6 py-4 border-t border-[#CFD8E6] dark:border-[#28364C] bg-white dark:bg-[#111827] text-sm text-[#334155] dark:text-[#CBD5E1]">
+              <strong className="text-[#0F172A] dark:text-[#F1F5F9] font-semibold">
                 Por que “{activeNoteBlock.label}” muda o resultado:{' '}
               </strong>
               {activeNoteBlock.note}

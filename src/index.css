@@ -1,20 +1,56 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-canvas: #F7F8FA;
+  /* 70% — Cor dominante (base / áreas de leitura) */
+  --color-canvas: #F8F9FB;
+  --color-reading: #FFFFFF;
+
+  /* 20% — Cor secundária (suporte: cabeçalho, rodapé, barras e cartões) */
   --color-surface: #FFFFFF;
-  --color-surface-subtle: #F1F4F8;
-  --color-border-hairline: #E2E6EC;
+  --color-surface-subtle: #E8EEF5;
+  --color-secondary-strong: #1E293B;
+  --color-border-hairline: #CFD8E6;
+
   --color-ink: #0F172A;
-  --color-ink-secondary: #475569;
-  --color-ink-muted: #64748B;
+  --color-ink-secondary: #334155;
+  --color-ink-muted: #526277;
+
+  /* 10% — Cor de acento (destaque: CTAs, ativos, foco e gráficos) */
   --color-accent: #1D4ED8;
   --color-accent-hover: #1E40AF;
   --color-accent-soft: #EFF6FF;
+}
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 70% — Cor dominante (fundo profundo e repousante) */
+  --color-canvas: #0A0F1C;
+  --color-reading: #101726;
+
+  /* 20% — Cor secundária (ardósia elevada para suporte e estrutura) */
+  --color-surface: #111827;
+  --color-surface-subtle: #162033;
+  --color-secondary-strong: #CBD5E1;
+  --color-border-hairline: #28364C;
+
+  --color-ink: #F1F5F9;
+  --color-ink-secondary: #CBD5E1;
+  --color-ink-muted: #94A3B8;
+
+  /* 10% — Cor de acento (azul luminoso reservado a destaques) */
+  --color-accent: #3B82F6;
+  --color-accent-hover: #2563EB;
+  --color-accent-soft: rgba(59, 130, 246, 0.16);
 }
 
 @layer base {

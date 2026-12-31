@@ -207,20 +207,20 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
   return (
     <section
       id="biblioteca"
-      className="max-w-[1200px] mx-auto px-6 py-20 border-t border-[#E2E6EC] scroll-mt-20"
+      className="max-w-[1200px] mx-auto px-6 py-20 border-t border-[#CFD8E6] dark:border-[#28364C] scroll-mt-20"
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
         <div className="max-w-2xl">
-          <p className="text-sm font-medium text-[#1D4ED8] mb-2">
+          <p className="text-sm font-medium text-[#526277] dark:text-[#94A3B8] mb-2 font-mono">
             06. Modelos prontos e biblioteca local
           </p>
-          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-[#0F172A] text-balance">
+          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] text-balance">
             Pontos de partida para não começar da folha em branco
           </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 p-1 bg-[#F1F4F8] rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-[#E8EEF5] dark:bg-[#162033] rounded-lg">
             {(['todas', 'codigo', 'escrita', 'dados', 'decisao'] as const).map(
               (cat) => (
                 <button
@@ -230,8 +230,8 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
                   onClick={() => setCategoryFilter(cat)}
                   className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap min-h-[36px] ${
                     categoryFilter === cat
-                      ? 'bg-white text-[#0F172A] shadow-sm'
-                      : 'text-[#475569] hover:text-[#0F172A]'
+                      ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-[#F1F5F9] shadow-sm'
+                      : 'text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
                   }`}
                 >
                   {cat === 'todas' ? 'Todos' : CATEGORY_LABELS[cat]}
@@ -248,8 +248,8 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
             }
             className={`px-3 py-2 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap min-h-[40px] ${
               modelFilter === 'global'
-                ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1E40AF]'
-                : 'bg-white border-[#E2E6EC] text-[#475569] hover:text-[#0F172A]'
+                ? 'bg-[#EFF6FF] dark:bg-[#1E3A8A]/30 border-[#BFDBFE] dark:border-[#3B82F6]/40 text-[#1E40AF] dark:text-[#93C5FD]'
+                : 'bg-white dark:bg-[#111827] border-[#CFD8E6] dark:border-[#28364C] text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
             }`}
           >
             Só {MODEL_LABELS[globalModelType].short}
@@ -258,8 +258,8 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
       </div>
 
       {filteredTemplates.length === 0 ? (
-        <div className="bg-white border border-[#E2E6EC] rounded-xl p-8 text-center mb-16">
-          <p className="text-sm text-[#475569] mb-3">
+        <div className="bg-white dark:bg-[#111A2B] border border-[#CFD8E6] dark:border-[#28364C] rounded-xl p-8 text-center mb-16">
+          <p className="text-sm text-[#334155] dark:text-[#CBD5E1] mb-3">
             Nenhum modelo pronto combina com esse filtro agora.
           </p>
           <button
@@ -268,7 +268,7 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
               setCategoryFilter('todas');
               setModelFilter('todos');
             }}
-            className="text-sm font-medium text-[#1D4ED8] hover:underline cursor-pointer"
+            className="text-sm font-medium text-[#1D4ED8] dark:text-[#60A5FA] hover:underline cursor-pointer"
           >
             Mostrar todos os modelos
           </button>
@@ -278,26 +278,26 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
           {filteredTemplates.map((tpl) => (
             <article
               key={tpl.title}
-              className="bg-white border border-[#E2E6EC] rounded-xl p-6 flex flex-col justify-between gap-4 hover:border-[#CBD5E1] transition-colors"
+              className="bg-white dark:bg-[#111A2B] border border-[#CFD8E6] dark:border-[#28364C] rounded-xl p-6 flex flex-col justify-between gap-4 hover:border-[#94A3B8] dark:hover:border-[#475569] transition-colors"
             >
               <div>
-                <p className="text-xs text-[#64748B] font-mono mb-2">
+                <p className="text-xs text-[#526277] dark:text-[#94A3B8] font-mono mb-2">
                   {CATEGORY_LABELS[tpl.category]} ·{' '}
                   {MODEL_LABELS[tpl.modelType].short} ·{' '}
                   {tpl.formatStyle === 'xml' ? 'XML' : 'Markdown'}
                 </p>
-                <h3 className="text-lg font-semibold text-[#0F172A] leading-snug mb-2">
+                <h3 className="text-lg font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-snug mb-2">
                   {tpl.title}
                 </h3>
-                <p className="text-sm text-[#475569] leading-relaxed line-clamp-3">
+                <p className="text-sm text-[#334155] dark:text-[#CBD5E1] leading-relaxed line-clamp-3">
                   {tpl.objetivo}
                 </p>
               </div>
-              <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#E2E6EC]">
+              <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#CFD8E6] dark:border-[#28364C]">
                 <button
                   type="button"
                   onClick={() => openPreview(tpl)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#475569] hover:text-[#0F172A] cursor-pointer py-1.5 min-h-[36px]"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer py-1.5 min-h-[36px]"
                 >
                   <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                   Prévia
@@ -305,7 +305,7 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
                 <button
                   type="button"
                   onClick={() => onLoadTemplate(tpl)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#1D4ED8] hover:text-[#1E40AF] cursor-pointer py-1.5 min-h-[36px]"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#1D4ED8] dark:text-[#60A5FA] hover:text-[#1E40AF] dark:hover:text-[#93C5FD] cursor-pointer py-1.5 min-h-[36px]"
                 >
                   Usar no montador
                   <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -316,13 +316,13 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
         </div>
       )}
 
-      <div className="bg-white border border-[#E2E6EC] rounded-xl overflow-hidden">
-        <div className="px-6 py-5 border-b border-[#E2E6EC] flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#111A2B] border border-[#CFD8E6] dark:border-[#28364C] rounded-xl overflow-hidden">
+        <div className="px-6 py-5 border-b border-[#CFD8E6] dark:border-[#28364C] flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h3 className="text-xl font-semibold text-[#0F172A]">
+            <h3 className="text-xl font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
               Seus prompts salvos
             </h3>
-            <p className="text-xs text-[#64748B] mt-0.5 tabular-nums">
+            <p className="text-xs text-[#526277] dark:text-[#94A3B8] mt-0.5 tabular-nums">
               {savedDrafts.length === 0
                 ? 'Se limpar os dados do navegador, seus prompts somem. Exporte um backup em .json.'
                 : `${savedDrafts.length} ${savedDrafts.length === 1 ? 'prompt salvo' : 'prompts salvos'} localmente · limpe o cache só depois de exportar backup.`}
@@ -339,7 +339,7 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#475569] bg-[#F1F4F8] hover:bg-[#E2E6EC] rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[38px]"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#334155] dark:text-[#CBD5E1] bg-[#E8EEF5] dark:bg-[#162033] hover:bg-[#DCE5F0] dark:hover:bg-[#1F2D45] rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[38px]"
             >
               <Upload className="w-3.5 h-3.5" aria-hidden="true" />
               Importar (.json)
@@ -349,7 +349,7 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
                 <button
                   type="button"
                   onClick={handleExportJson}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#0F172A] bg-[#F1F4F8] hover:bg-[#E2E6EC] rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[38px]"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9] bg-[#E8EEF5] dark:bg-[#162033] hover:bg-[#DCE5F0] dark:hover:bg-[#1F2D45] rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[38px]"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                   Backup (.json)
@@ -357,7 +357,7 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
                 <button
                   type="button"
                   onClick={handleExportMd}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#0F172A] bg-[#F1F4F8] hover:bg-[#E2E6EC] rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[38px]"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9] bg-[#E8EEF5] dark:bg-[#162033] hover:bg-[#DCE5F0] dark:hover:bg-[#1F2D45] rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[38px]"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                   Exportar (.md)
@@ -368,10 +368,10 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
         </div>
 
         {savedDrafts.length > 4 && (
-          <div className="px-6 py-3 border-b border-[#E2E6EC] bg-[#FAFBFC]">
+          <div className="px-6 py-3 border-b border-[#CFD8E6] dark:border-[#28364C] bg-[#F4F7FA] dark:bg-[#0D1424]">
             <div className="relative max-w-sm">
               <Search
-                className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2"
+                className="w-4 h-4 text-[#526277] dark:text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2"
                 aria-hidden="true"
               />
               <input
@@ -379,7 +379,7 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Buscar nos seus prompts salvos..."
-                className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#E2E6EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+                className="w-full pl-9 pr-3 py-2 text-xs bg-white dark:bg-[#111A2B] border border-[#CFD8E6] dark:border-[#28364C] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
               />
             </div>
           </div>
@@ -387,31 +387,31 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
 
         {savedDrafts.length === 0 ? (
           <div className="px-6 py-12 text-center space-y-4">
-            <p className="text-sm text-[#475569] max-w-md mx-auto leading-relaxed">
+            <p className="text-sm text-[#334155] dark:text-[#CBD5E1] max-w-md mx-auto leading-relaxed">
               Nenhum prompt salvo ainda. No montador, clique em “Salvar na
               biblioteca” para guardar suas estruturas e reaproveitá-las depois.
             </p>
             <button
               type="button"
               onClick={onGoToBuilder}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg transition-colors cursor-pointer min-h-[44px]"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#1D4ED8] dark:bg-[#2563EB] hover:bg-[#1E40AF] dark:hover:bg-[#1D4ED8] rounded-lg transition-colors cursor-pointer min-h-[44px]"
             >
               Salvar meu primeiro prompt
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         ) : filteredSaved.length === 0 ? (
-          <div className="px-6 py-10 text-center text-sm text-[#64748B]">
+          <div className="px-6 py-10 text-center text-sm text-[#526277] dark:text-[#94A3B8]">
             Nenhum prompt encontrado para “{searchQuery}”.
           </div>
         ) : (
-          <ul className="divide-y divide-[#E2E6EC]">
+          <ul className="divide-y divide-[#CFD8E6] dark:divide-[#28364C]">
             {filteredSaved.map((item) => {
               const isEditing = editingId === item.id;
               return (
                 <li
                   key={item.id}
-                  className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#FAFBFC] transition-colors"
+                  className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#FAFBFC] dark:hover:bg-[#1E293B]/60 transition-colors"
                 >
                   <div className="min-w-0 flex-1">
                     {isEditing ? (
@@ -431,17 +431,17 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
                           type="button"
                           onClick={() => commitRename(item.id)}
                           aria-label="Confirmar novo nome"
-                          className="p-1.5 text-[#047857] hover:bg-[#ECFDF5] rounded cursor-pointer"
+                          className="p-1.5 text-[#047857] dark:text-[#34D399] hover:bg-[#ECFDF5] dark:hover:bg-[#064E3B]/35 rounded cursor-pointer"
                         >
                           <Check className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </div>
                     ) : (
-                      <p className="text-[15px] font-semibold text-[#0F172A] truncate">
+                      <p className="text-[15px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
                         {item.title || 'Prompt sem título'}
                       </p>
                     )}
-                    <p className="text-xs text-[#64748B] mt-0.5 font-mono tabular-nums">
+                    <p className="text-xs text-[#526277] dark:text-[#94A3B8] mt-0.5 font-mono tabular-nums">
                       {MODEL_LABELS[item.modelType].name} ·{' '}
                       {item.formatStyle === 'xml' ? 'XML' : 'Markdown'} ·
                       editado em{' '}
@@ -452,7 +452,7 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
                     <button
                       type="button"
                       onClick={() => onLoadSaved(item)}
-                      className="px-3 py-1.5 text-xs font-medium text-[#1D4ED8] bg-[#EFF6FF] hover:bg-[#DBEAFE] rounded-md transition-colors cursor-pointer whitespace-nowrap min-h-[36px]"
+                      className="px-3 py-1.5 text-xs font-medium text-[#1D4ED8] dark:text-[#60A5FA] bg-[#EFF6FF] dark:bg-[#1E3A8A]/30 hover:bg-[#DBEAFE] dark:hover:bg-[#1E3A8A]/50 rounded-md transition-colors cursor-pointer whitespace-nowrap min-h-[36px]"
                     >
                       Abrir
                     </button>
@@ -464,7 +464,7 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
                       }}
                       title="Renomear"
                       aria-label={`Renomear ${item.title}`}
-                      className="p-2 text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F4F8] rounded-md transition-colors cursor-pointer"
+                      className="p-2 text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#E8EEF5] dark:hover:bg-[#162033] rounded-md transition-colors cursor-pointer"
                     >
                       <Pencil className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -473,7 +473,7 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
                       onClick={() => onDuplicateSaved(item)}
                       title="Duplicar"
                       aria-label={`Duplicar ${item.title}`}
-                      className="p-2 text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F4F8] rounded-md transition-colors cursor-pointer"
+                      className="p-2 text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#E8EEF5] dark:hover:bg-[#162033] rounded-md transition-colors cursor-pointer"
                     >
                       <CopyPlus className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -487,7 +487,7 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
                       }
                       title="Copiar"
                       aria-label={`Copiar ${item.title}`}
-                      className="p-2 text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F4F8] rounded-md transition-colors cursor-pointer"
+                      className="p-2 text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#E8EEF5] dark:hover:bg-[#162033] rounded-md transition-colors cursor-pointer"
                     >
                       <Copy className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -496,7 +496,7 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
                       onClick={() => onDeleteSaved(item.id)}
                       title="Excluir"
                       aria-label={`Excluir ${item.title}`}
-                      className="p-2 text-[#64748B] hover:text-[#BE123C] hover:bg-[#FFF1F2] rounded-md transition-colors cursor-pointer"
+                      className="p-2 text-[#526277] dark:text-[#94A3B8] hover:text-[#BE123C] dark:hover:text-[#FB7185] hover:bg-[#FFF1F2] dark:hover:bg-[#881337]/30 rounded-md transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -511,18 +511,18 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
       <dialog
         ref={dialogRef}
         onClose={() => setPreviewTemplate(null)}
-        className="w-[min(720px,92vw)] rounded-xl p-0 bg-white border border-[#E2E6EC] shadow-xl backdrop:bg-[#0F172A]/45 m-auto"
+        className="w-[min(720px,92vw)] rounded-xl p-0 bg-white dark:bg-[#111A2B] border border-[#CFD8E6] dark:border-[#28364C] shadow-xl backdrop:bg-[#0F172A]/45 dark:backdrop:bg-black/70 m-auto"
       >
         {previewTemplate && (
           <div className="flex flex-col max-h-[85vh]">
-            <div className="px-6 py-4 border-b border-[#E2E6EC] flex items-start justify-between gap-4">
+            <div className="px-6 py-4 border-b border-[#CFD8E6] dark:border-[#28364C] flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-mono text-[#64748B] mb-1">
+                <p className="text-xs font-mono text-[#526277] dark:text-[#94A3B8] mb-1">
                   {CATEGORY_LABELS[previewTemplate.category]} ·{' '}
                   {MODEL_LABELS[previewTemplate.modelType].name} ·{' '}
                   {previewTemplate.formatStyle === 'xml' ? 'XML' : 'Markdown'}
                 </p>
-                <h3 className="text-xl font-semibold text-[#0F172A]">
+                <h3 className="text-xl font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                   {previewTemplate.title}
                 </h3>
               </div>
@@ -530,17 +530,17 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
                 type="button"
                 onClick={closePreview}
                 aria-label="Fechar prévia"
-                className="p-2 text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F4F8] rounded-lg cursor-pointer"
+                className="p-2 text-[#526277] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#E8EEF5] dark:hover:bg-[#162033] rounded-lg cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
-            <div className="p-6 overflow-y-auto bg-[#FAFBFC] flex-1">
-              <pre className="font-mono text-xs leading-relaxed text-[#0F172A] whitespace-pre-wrap break-words">
+            <div className="p-6 overflow-y-auto bg-[#F4F7FA] dark:bg-[#0D1424] flex-1">
+              <pre className="font-mono text-xs leading-relaxed text-[#0F172A] dark:text-[#F1F5F9] whitespace-pre-wrap break-words">
                 {previewAssembled}
               </pre>
             </div>
-            <div className="px-6 py-4 border-t border-[#E2E6EC] bg-white flex flex-wrap items-center justify-end gap-2">
+            <div className="px-6 py-4 border-t border-[#CFD8E6] dark:border-[#28364C] bg-white dark:bg-[#111827] flex flex-wrap items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() =>
@@ -549,7 +549,7 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
                     `Modelo “${previewTemplate.title}”`
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-[#0F172A] bg-[#F1F4F8] hover:bg-[#E2E6EC] rounded-lg transition-colors cursor-pointer min-h-[40px]"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] bg-[#E8EEF5] dark:bg-[#162033] hover:bg-[#DCE5F0] dark:hover:bg-[#1F2D45] rounded-lg transition-colors cursor-pointer min-h-[40px]"
               >
                 <Copy className="w-4 h-4" aria-hidden="true" />
                 Copiar direto
@@ -561,7 +561,7 @@ export const LibrarySection: React.FC<LibrarySectionProps> = ({
                   closePreview();
                   onLoadTemplate(chosen);
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg transition-colors cursor-pointer min-h-[40px]"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#1D4ED8] dark:bg-[#2563EB] hover:bg-[#1E40AF] dark:hover:bg-[#1D4ED8] rounded-lg transition-colors cursor-pointer min-h-[40px]"
               >
                 Usar no montador
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
