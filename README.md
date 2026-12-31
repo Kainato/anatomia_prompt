@@ -112,6 +112,8 @@ flowchart LR
     WB[WorkspaceBar] --> LS
 ```
 
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/kainato/anatomia_prompt?utm_source=readme&utm_medium=badge)
+
 ---
 
 ## 🚀 Como Executar
