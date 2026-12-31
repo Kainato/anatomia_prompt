@@ -1,7 +1,20 @@
 import React, { useMemo, useState } from 'react';
-import { MYTHS, MODEL_MATRIX } from '../data/promptStudyData';
+import {
+  MYTHS,
+  MODEL_LABELS,
+  MODEL_MATRIX,
+  ModelType,
+} from '../data/promptStudyData';
 
-export const MythsAndContext: React.FC = () => {
+interface MythsAndContextProps {
+  modelType: ModelType;
+  onModelChange: (next: ModelType) => void;
+}
+
+export const MythsAndContext: React.FC<MythsAndContextProps> = ({
+  modelType,
+  onModelChange,
+}) => {
   const [noiseLevel, setNoiseLevel] = useState<number>(35);
 
   const curveData = useMemo(() => {
@@ -44,10 +57,17 @@ export const MythsAndContext: React.FC = () => {
     };
   }, [noiseLevel]);
 
+  const orderedModels: ModelType[] = [
+    modelType,
+    ...(['padrao', 'raciocinio', 'agente'] as ModelType[]).filter(
+      (m) => m !== modelType
+    ),
+  ];
+
   return (
     <section
-      id="mitos"
-      className="max-w-[1200px] mx-auto px-6 py-20 border-t border-[#E2E6EC]"
+      id="o-que-mudou"
+      className="max-w-[1200px] mx-auto px-6 py-20 border-t border-[#E2E6EC] scroll-mt-20"
     >
       <div className="max-w-2xl mb-12">
         <p className="text-sm font-medium text-[#1D4ED8] mb-2">
@@ -65,13 +85,13 @@ export const MythsAndContext: React.FC = () => {
               Efeito “perdido no meio” da janela de contexto
             </h3>
             <span className="font-mono text-xs text-[#64748B] tabular-nums">
-              Ilustração conceitual
+              Valores ilustrativos
             </span>
           </div>
           <p className="text-sm text-[#475569] leading-relaxed mb-6">
             Mesmo com janelas grandes, excesso de texto irrelevante reduz a
-            aderência às instruções escondidas no centro do prompt. Ajuste o
-            volume de ruído para observar onde colocar regras críticas.
+            atenção às instruções escondidas no centro do prompt. Ajuste o
+            volume de ruído para visualizar onde colocar regras críticas.
           </p>
 
           <div className="mb-6">
@@ -93,6 +113,7 @@ export const MythsAndContext: React.FC = () => {
               max={100}
               step={5}
               value={noiseLevel}
+              aria-valuetext={`${noiseLevel}% de ruído — ${curveData.riskLabel}`}
               onChange={(e) => setNoiseLevel(Number(e.target.value))}
               className="w-full accent-[#1D4ED8] cursor-pointer"
             />
@@ -108,7 +129,7 @@ export const MythsAndContext: React.FC = () => {
               viewBox="0 0 520 220"
               className="w-full h-auto max-w-full"
               role="img"
-              aria-label="Gráfico ilustrativo da retenção de atenção ao longo do prompt conforme o volume de ruído aumenta"
+              aria-label="Curva ilustrativa mostrando perda de atenção no meio do prompt quando há muito texto irrelevante"
             >
               {[25, 50, 75, 100].map((tick) => {
                 const y = curveData.toSvgY(tick);
@@ -183,7 +204,10 @@ export const MythsAndContext: React.FC = () => {
             </svg>
           </div>
 
-          <div className="mt-4 pt-4 border-t border-[#E2E6EC] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div
+            className="mt-4 pt-4 border-t border-[#E2E6EC] flex flex-wrap items-center justify-between gap-2 text-xs"
+            aria-live="polite"
+          >
             <span
               className={`font-semibold ${
                 noiseLevel <= 25
@@ -196,8 +220,8 @@ export const MythsAndContext: React.FC = () => {
               {curveData.riskLabel}
             </span>
             <span className="text-[#64748B] font-mono tabular-nums">
-              Início {curveData.startScore}% · Meio {curveData.middleScore}% ·
-              Fim {curveData.endScore}%
+              Ilustrativo: Início {curveData.startScore}% · Meio{' '}
+              {curveData.middleScore}% · Fim {curveData.endScore}%
             </span>
           </div>
         </div>
@@ -209,7 +233,7 @@ export const MythsAndContext: React.FC = () => {
             </h3>
             <p className="text-sm text-[#475569] leading-relaxed mb-5">
               Em prompts extensos com documentos ou código, a ordem das
-              informações altera diretamente a obediência às suas restrições:
+              informações ajuda o modelo a obedecer às suas restrições:
             </p>
             <ol className="space-y-4 text-sm">
               <li className="flex gap-3">
@@ -257,8 +281,8 @@ export const MythsAndContext: React.FC = () => {
           </div>
           <p className="text-xs text-[#64748B] pt-4 border-t border-[#E2E6EC] leading-relaxed">
             Dica para conversas longas: quando um chat acumula tentativas
-            erradas, comece uma nova sessão resumindo apenas o estado correto e
-            as decisões já validadas.
+            erradas, abra uma nova sessão resumindo só o estado correto e as
+            decisões já validadas.
           </p>
         </div>
       </div>
@@ -295,27 +319,47 @@ export const MythsAndContext: React.FC = () => {
       </div>
 
       <div className="bg-white border border-[#E2E6EC] rounded-xl overflow-hidden">
-        <div className="px-6 py-5 border-b border-[#E2E6EC]">
-          <h3 className="text-xl font-semibold text-[#0F172A]">
-            Resumo comparativo por arquitetura de modelo
-          </h3>
-          <p className="text-sm text-[#475569] mt-1">
-            Um bom prompt para chat rápido nem sempre é o melhor para raciocínio
-            estendido ou agentes.
-          </p>
+        <div className="px-6 py-5 border-b border-[#E2E6EC] flex flex-wrap items-baseline justify-between gap-3">
+          <div>
+            <h3 className="text-xl font-semibold text-[#0F172A]">
+              Resumo comparativo por tipo de modelo
+            </h3>
+            <p className="text-sm text-[#475569] mt-1">
+              A coluna destacada acompanha o modelo selecionado no topo da
+              página.
+            </p>
+          </div>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm border-collapse min-w-[640px]">
+
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full text-left text-sm border-collapse">
             <thead>
               <tr className="border-b border-[#E2E6EC] bg-[#FAFBFC] text-xs text-[#475569]">
                 <th className="py-3.5 px-6 font-semibold">Dimensão</th>
-                <th className="py-3.5 px-6 font-semibold">Modelo Padrão</th>
-                <th className="py-3.5 px-6 font-semibold">
-                  Modelo de Raciocínio
-                </th>
-                <th className="py-3.5 px-6 font-semibold">
-                  Agente com Ferramentas
-                </th>
+                {(['padrao', 'raciocinio', 'agente'] as ModelType[]).map(
+                  (col) => {
+                    const isSelected = modelType === col;
+                    return (
+                      <th
+                        key={col}
+                        className={`py-3.5 px-6 font-semibold ${
+                          isSelected
+                            ? 'bg-[#EFF6FF] text-[#1E40AF]'
+                            : 'text-[#475569]'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onModelChange(col)}
+                          className="cursor-pointer hover:underline text-left"
+                        >
+                          {MODEL_LABELS[col].name}
+                          {isSelected ? ' (selecionado)' : ''}
+                        </button>
+                      </th>
+                    );
+                  }
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E6EC]">
@@ -324,19 +368,62 @@ export const MythsAndContext: React.FC = () => {
                   <td className="py-4 px-6 font-medium text-[#0F172A] whitespace-nowrap">
                     {row.dimension}
                   </td>
-                  <td className="py-4 px-6 text-[#475569] leading-relaxed">
-                    {row.padrao}
-                  </td>
-                  <td className="py-4 px-6 text-[#475569] leading-relaxed">
-                    {row.raciocinio}
-                  </td>
-                  <td className="py-4 px-6 text-[#475569] leading-relaxed">
-                    {row.agente}
-                  </td>
+                  {(['padrao', 'raciocinio', 'agente'] as ModelType[]).map(
+                    (col) => {
+                      const isSelected = modelType === col;
+                      return (
+                        <td
+                          key={col}
+                          className={`py-4 px-6 leading-relaxed ${
+                            isSelected
+                              ? 'bg-[#EFF6FF]/60 text-[#0F172A] font-medium'
+                              : 'text-[#475569]'
+                          }`}
+                        >
+                          {row[col]}
+                        </td>
+                      );
+                    }
+                  )}
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+
+        <div className="md:hidden divide-y divide-[#E2E6EC]">
+          {orderedModels.map((m) => {
+            const isSelected = modelType === m;
+            return (
+              <div
+                key={m}
+                className={`p-5 ${isSelected ? 'bg-[#EFF6FF]/40' : 'bg-white'}`}
+              >
+                <div className="flex items-baseline justify-between gap-2 mb-3">
+                  <h4 className="font-sans text-base font-semibold text-[#0F172A]">
+                    {MODEL_LABELS[m].name}
+                  </h4>
+                  {isSelected && (
+                    <span className="text-xs font-medium text-[#1D4ED8]">
+                      Selecionado
+                    </span>
+                  )}
+                </div>
+                <dl className="space-y-3 text-xs">
+                  {MODEL_MATRIX.map((row) => (
+                    <div key={row.dimension}>
+                      <dt className="font-semibold text-[#0F172A]">
+                        {row.dimension}
+                      </dt>
+                      <dd className="text-[#475569] mt-0.5 leading-relaxed">
+                        {row[m]}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

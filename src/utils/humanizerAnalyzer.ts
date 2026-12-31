@@ -1,6 +1,7 @@
 export interface RoboticHit {
   phrase: string;
   suggestion: string;
+  directReplacement?: string;
   count: number;
 }
 
@@ -16,68 +17,86 @@ export interface HumanizerReport {
   minWords: number;
   maxWords: number;
   variationSpread: number;
+  score: number;
   rhythmLabel: string;
   rhythmStatus: 'natural' | 'attention' | 'robotic';
+  nextTierHint: string;
   hits: RoboticHit[];
   totalHits: number;
   advice: string[];
 }
 
-export const ROBOTIC_PATTERNS: { pattern: RegExp; phrase: string; suggestion: string }[] = [
+export const ROBOTIC_PATTERNS: {
+  pattern: RegExp;
+  phrase: string;
+  suggestion: string;
+  directReplacement?: string;
+}[] = [
   {
-    pattern: /\balém disso\b/gi,
+    pattern: /\balém disso,?\s*/gi,
     phrase: 'além disso',
     suggestion: 'Corte ou inicie a frase direto com o fato novo.',
+    directReplacement: '',
   },
   {
-    pattern: /\badicionalmente\b/gi,
+    pattern: /\badicionalmente,?\s*/gi,
     phrase: 'adicionalmente',
     suggestion: 'Troque por “também” ou separe em uma frase curta.',
+    directReplacement: 'Também ',
   },
   {
     pattern: /\bno entanto\b/gi,
     phrase: 'no entanto',
     suggestion: 'Prefira “mas” ou “só que” em textos conversacionais.',
+    directReplacement: 'mas',
   },
   {
-    pattern: /\bem conclusão\b/gi,
+    pattern: /\bem conclusão,?\s*/gi,
     phrase: 'em conclusão',
     suggestion: 'Retire o anúncio; apenas diga a conclusão.',
+    directReplacement: '',
   },
   {
-    pattern: /\bem suma\b/gi,
+    pattern: /\bem suma,?\s*/gi,
     phrase: 'em suma',
     suggestion: 'Vá direto ao resumo em uma frase simples.',
+    directReplacement: '',
   },
   {
-    pattern: /\bvale ressaltar\b/gi,
+    pattern: /\bvale ressaltar que\s*/gi,
     phrase: 'vale ressaltar',
     suggestion: 'Remova o enchimento e diga logo o que importa.',
+    directReplacement: '',
   },
   {
-    pattern: /\bé importante destacar\b/gi,
+    pattern: /\bé importante destacar que\s*/gi,
     phrase: 'é importante destacar',
     suggestion: 'Mostre a importância pelo dado, não pelo aviso.',
+    directReplacement: '',
   },
   {
-    pattern: /\bnesse contexto\b/gi,
+    pattern: /\bnesse contexto,?\s*/gi,
     phrase: 'nesse contexto',
     suggestion: 'Corte ou aponte o contexto real (“com o novo prazo”).',
+    directReplacement: '',
   },
   {
-    pattern: /\bno cenário atual\b/gi,
+    pattern: /\bno cenário atual,?\s*/gi,
     phrase: 'no cenário atual',
     suggestion: 'Seja específico: diga a data, mercado ou situação real.',
+    directReplacement: 'Hoje, ',
   },
   {
     pattern: /\bportanto\b/gi,
     phrase: 'portanto',
     suggestion: 'Em excesso soa engessado; alterne com “por isso”.',
+    directReplacement: 'por isso',
   },
   {
     pattern: /\bdessa forma\b/gi,
     phrase: 'dessa forma',
     suggestion: 'Use “assim” ou comece direto pela consequência.',
+    directReplacement: 'assim',
   },
   {
     pattern: /\bcomprometid[oa]s? com a excelência\b/gi,
@@ -88,6 +107,7 @@ export const ROBOTIC_PATTERNS: { pattern: RegExp; phrase: string; suggestion: st
     pattern: /\bjornada\b/gi,
     phrase: 'jornada',
     suggestion: 'Prefira “processo”, “uso” ou “trabalho”.',
+    directReplacement: 'experiência',
   },
   {
     pattern: /\brevolucionári[oa]\b/gi,
@@ -103,16 +123,19 @@ export const ROBOTIC_PATTERNS: { pattern: RegExp; phrase: string; suggestion: st
     pattern: /\balavancar\b/gi,
     phrase: 'alavancar',
     suggestion: 'Use “aumentar”, “melhorar” ou “acelerar”.',
+    directReplacement: 'aumentar',
   },
   {
     pattern: /\bpotencializar\b/gi,
     phrase: 'potencializar',
     suggestion: 'Diga exatamente o que sobe ou fica mais rápido.',
+    directReplacement: 'melhorar',
   },
   {
     pattern: /\botimizar\b/gi,
     phrase: 'otimizar',
     suggestion: 'Diga se reduz tempo, custo ou erro.',
+    directReplacement: 'reduzir',
   },
   {
     pattern: /\bfuncionalidade robusta\b/gi,
@@ -123,6 +146,7 @@ export const ROBOTIC_PATTERNS: { pattern: RegExp; phrase: string; suggestion: st
     pattern: /\bsem dúvida\b/gi,
     phrase: 'sem dúvida',
     suggestion: 'Corte a ênfase vazia e deixe o argumento falar.',
+    directReplacement: '',
   },
 ];
 
@@ -184,6 +208,19 @@ export const HUMANIZER_SAMPLES: HumanizerSample[] = [
   },
 ];
 
+export function applyDirectReplacement(text: string, phrase: string): string {
+  const item = ROBOTIC_PATTERNS.find((p) => p.phrase === phrase);
+  if (!item || item.directReplacement === undefined) return text;
+  const regex = new RegExp(item.pattern.source, 'i');
+  const next = text.replace(regex, item.directReplacement);
+  return next
+    .replace(/\s{2,}/g, ' ')
+    .replace(/(^|[.!?]\s+)([a-zà-ú])/g, (_, prefix: string, ch: string) => {
+      return prefix + ch.toUpperCase();
+    })
+    .trim();
+}
+
 export function analyzeHumanTone(text: string): HumanizerReport {
   const cleaned = text.trim();
   if (!cleaned) {
@@ -194,8 +231,10 @@ export function analyzeHumanTone(text: string): HumanizerReport {
       minWords: 0,
       maxWords: 0,
       variationSpread: 0,
+      score: 0,
       rhythmLabel: 'Aguardando texto',
       rhythmStatus: 'natural',
+      nextTierHint: 'Cole um rascunho para ver a nota de 0 a 100.',
       hits: [],
       totalHits: 0,
       advice: [],
@@ -226,6 +265,7 @@ export function analyzeHumanTone(text: string): HumanizerReport {
       hits.push({
         phrase: item.phrase,
         suggestion: item.suggestion,
+        directReplacement: item.directReplacement,
         count: matches.length,
       });
     }
@@ -239,18 +279,30 @@ export function analyzeHumanTone(text: string): HumanizerReport {
       : 0;
   const stdDev = Math.sqrt(variance);
 
-  let rhythmStatus: 'natural' | 'attention' | 'robotic' = 'natural';
-  let rhythmLabel = 'Cadência variada';
+  // Transparent rule-based score (0-100):
+  // starts at 100, deducts for robotic phrases, low rhythm variation, and very long average sentences.
+  let score = 100;
+  score -= Math.min(55, totalHits * 11);
+  if (sentences.length >= 3) {
+    if (stdDev < 2.5) score -= 22;
+    else if (stdDev < 4.0) score -= 12;
+  }
+  if (avgWords > 26) score -= 15;
+  else if (avgWords > 22) score -= 8;
+  score = Math.max(0, Math.min(100, Math.round(score)));
 
-  if (sentences.length >= 3 && stdDev < 3.0) {
+  let rhythmStatus: 'natural' | 'attention' | 'robotic' = 'natural';
+  let rhythmLabel = 'Soa natural';
+  let nextTierHint = 'Ótimo ritmo. Faça um último teste lendo em voz alta.';
+
+  if (score < 50) {
     rhythmStatus = 'robotic';
-    rhythmLabel = 'Ritmo muito uniforme';
-  } else if (totalHits >= 3 || (sentences.length >= 3 && stdDev < 4.5)) {
+    rhythmLabel = 'Soa robótico';
+    nextTierHint = `Faltam ${50 - score} pontos para sair da faixa robótica: corte os clichês marcados e varie o tamanho das frases.`;
+  } else if (score < 75) {
     rhythmStatus = 'attention';
     rhythmLabel = 'Precisa de ajuste fino';
-  } else if (totalHits >= 1) {
-    rhythmStatus = 'attention';
-    rhythmLabel = 'Alguns clichês detectados';
+    nextTierHint = `Faltam ${75 - score} pontos para a faixa natural (75–100): troque os conectores marcados e quebre frases longas.`;
   }
 
   const advice: string[] = [];
@@ -261,17 +313,17 @@ export function analyzeHumanTone(text: string): HumanizerReport {
   }
   if (avgWords > 24) {
     advice.push(
-      'A média de palavras por frase está alta. Tente trazer a ideia principal para uma frase de até 14 palavras.'
+      'A média de palavras por frase está alta. Traga a ideia principal para uma frase de até 14 palavras.'
     );
   }
   if (totalHits > 0) {
     advice.push(
-      'Há expressões típicas de texto automático. Substitua cada conector marcado por linguagem direta.'
+      'Há expressões típicas de texto automático. Clique nos termos destacados para aplicar uma troca direta.'
     );
   }
   if (advice.length === 0 && sentences.length > 0) {
     advice.push(
-      'O ritmo está natural e sem clichês óbvios. Faça um teste final lendo em voz alta para checar pausas.'
+      'O ritmo está natural e sem clichês óbvios. Leia em voz alta para confirmar as pausas.'
     );
   }
 
@@ -282,8 +334,10 @@ export function analyzeHumanTone(text: string): HumanizerReport {
     minWords,
     maxWords,
     variationSpread,
+    score,
     rhythmLabel,
     rhythmStatus,
+    nextTierHint,
     hits,
     totalHits,
     advice,

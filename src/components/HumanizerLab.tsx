@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   HUMANIZER_SAMPLES,
+  ROBOTIC_PATTERNS,
   analyzeHumanTone,
+  applyDirectReplacement,
 } from '../utils/humanizerAnalyzer';
 import { PromptDraft } from '../data/promptStudyData';
 import {
@@ -11,6 +13,7 @@ import {
   CheckCircle2,
   AlertCircle,
   AlertTriangle,
+  RotateCcw,
 } from 'lucide-react';
 
 interface HumanizerLabProps {
@@ -27,7 +30,7 @@ const PRINCIPLES = [
   {
     num: '02',
     title: 'Comece pelo que importa',
-    desc: 'Gente real entrega a novidade logo de cara. Pare de enterrar a conclusão depois de dois parágrafos de rodeio.',
+    desc: 'Gente real entrega a novidade logo de cara. Evite enterrar a conclusão depois de dois parágrafos de rodeio.',
   },
   {
     num: '03',
@@ -46,18 +49,66 @@ const PRINCIPLES = [
   },
 ];
 
+function highlightRoboticInSentence(sentence: string): React.ReactNode[] {
+  const combinedSource = ROBOTIC_PATTERNS.map((p) => p.pattern.source).join('|');
+  const regex = new RegExp(`(${combinedSource})`, 'gi');
+  const parts = sentence.split(regex);
+  return parts.map((part, idx) => {
+    if (!part) return null;
+    const isHit = ROBOTIC_PATTERNS.some((p) =>
+      new RegExp(`^(?:${p.pattern.source})$`, 'i').test(part)
+    );
+    if (isHit) {
+      return (
+        <mark
+          key={idx}
+          className="bg-[#FFE4E6] text-[#9F1239] underline decoration-[#BE123C] decoration-wavy underline-offset-2 rounded px-0.5"
+        >
+          {part}
+        </mark>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
 export const HumanizerLab: React.FC<HumanizerLabProps> = ({
   onSendToBuilder,
   onNotify,
 }) => {
   const [sampleId, setSampleId] = useState<string>(HUMANIZER_SAMPLES[0].id);
   const [text, setText] = useState<string>(HUMANIZER_SAMPLES[0].robotic);
+  const [debouncedText, setDebouncedText] = useState<string>(
+    HUMANIZER_SAMPLES[0].robotic
+  );
+  const [baselineText, setBaselineText] = useState<string>(
+    HUMANIZER_SAMPLES[0].robotic
+  );
+  const [hoveredSentenceIdx, setHoveredSentenceIdx] = useState<number | null>(
+    null
+  );
+  const [speechRate, setSpeechRate] = useState<number>(1.0);
   const [isSpeaking, setIsSpeaking] = useState(false);
 
   const sample =
     HUMANIZER_SAMPLES.find((s) => s.id === sampleId) ?? HUMANIZER_SAMPLES[0];
 
-  const report = useMemo(() => analyzeHumanTone(text), [text]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedText(text);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [text]);
+
+  const report = useMemo(
+    () => analyzeHumanTone(debouncedText),
+    [debouncedText]
+  );
+  const baselineReport = useMemo(
+    () => analyzeHumanTone(baselineText),
+    [baselineText]
+  );
+
   const maxBarWords = useMemo(
     () => Math.max(12, ...report.sentences.map((s) => s.words)),
     [report.sentences]
@@ -71,15 +122,29 @@ export const HumanizerLab: React.FC<HumanizerLabProps> = ({
     };
   }, []);
 
-  const handleSelectSample = (id: string) => {
-    const next =
-      HUMANIZER_SAMPLES.find((s) => s.id === id) ?? HUMANIZER_SAMPLES[0];
-    setSampleId(id);
-    setText(next.robotic);
+  const loadDraftText = (nextText: string) => {
+    setText(nextText);
+    setDebouncedText(nextText);
+    setBaselineText(nextText);
+    setHoveredSentenceIdx(null);
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       setIsSpeaking(false);
     }
+  };
+
+  const handleSelectSample = (id: string) => {
+    const next =
+      HUMANIZER_SAMPLES.find((s) => s.id === id) ?? HUMANIZER_SAMPLES[0];
+    setSampleId(id);
+    loadDraftText(next.robotic);
+  };
+
+  const handleApplyFix = (phrase: string) => {
+    const updated = applyDirectReplacement(text, phrase);
+    setText(updated);
+    setDebouncedText(updated);
+    onNotify(`Troca aplicada para “${phrase}”.`);
   };
 
   const handleToggleSpeech = () => {
@@ -98,7 +163,7 @@ export const HumanizerLab: React.FC<HumanizerLabProps> = ({
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'pt-BR';
-    utterance.rate = 1.02;
+    utterance.rate = speechRate;
     utterance.onend = () => setIsSpeaking(false);
     utterance.onerror = () => setIsSpeaking(false);
     setIsSpeaking(true);
@@ -127,10 +192,13 @@ export const HumanizerLab: React.FC<HumanizerLabProps> = ({
     });
   };
 
+  const hasChanged = text.trim() !== baselineText.trim();
+  const scoreDelta = report.score - baselineReport.score;
+
   return (
     <section
       id="humanizar"
-      className="max-w-[1200px] mx-auto px-6 py-20 border-t border-[#E2E6EC]"
+      className="max-w-[1200px] mx-auto px-6 py-20 border-t border-[#E2E6EC] scroll-mt-20"
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
         <div className="max-w-2xl">
@@ -164,13 +232,19 @@ export const HumanizerLab: React.FC<HumanizerLabProps> = ({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#EAECEF]/80 rounded-lg">
+        <div
+          className="flex flex-wrap items-center gap-1 p-1 bg-[#EAECEF]/80 rounded-lg"
+          role="tablist"
+          aria-label="Exemplos de humanização"
+        >
           {HUMANIZER_SAMPLES.map((item) => (
             <button
               key={item.id}
               type="button"
+              role="tab"
+              aria-selected={item.id === sample.id}
               onClick={() => handleSelectSample(item.id)}
-              className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[40px] ${
+              className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[44px] ${
                 item.id === sample.id
                   ? 'bg-white text-[#0F172A] shadow-sm'
                   : 'text-[#475569] hover:text-[#0F172A]'
@@ -184,7 +258,7 @@ export const HumanizerLab: React.FC<HumanizerLabProps> = ({
         <button
           type="button"
           onClick={handleSendToBuilder}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-medium text-[#1D4ED8] bg-[#EFF6FF] hover:bg-[#DBEAFE] rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-medium text-[#1D4ED8] bg-[#EFF6FF] hover:bg-[#DBEAFE] rounded-lg transition-colors cursor-pointer whitespace-nowrap min-h-[44px]"
         >
           Gerar prompt humanizador
           <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -203,8 +277,8 @@ export const HumanizerLab: React.FC<HumanizerLabProps> = ({
           </div>
           <button
             type="button"
-            onClick={() => setText(sample.robotic)}
-            className="text-xs font-medium text-[#475569] hover:text-[#0F172A] underline underline-offset-4 self-start cursor-pointer"
+            onClick={() => loadDraftText(sample.robotic)}
+            className="text-xs font-medium text-[#475569] hover:text-[#0F172A] underline underline-offset-4 self-start cursor-pointer min-h-[40px]"
           >
             Testar este rascunho no analisador
           </button>
@@ -227,8 +301,8 @@ export const HumanizerLab: React.FC<HumanizerLabProps> = ({
           </div>
           <button
             type="button"
-            onClick={() => setText(sample.humanized)}
-            className="text-xs font-medium text-[#1D4ED8] hover:text-[#1E40AF] underline underline-offset-4 self-start cursor-pointer"
+            onClick={() => loadDraftText(sample.humanized)}
+            className="text-xs font-medium text-[#1D4ED8] hover:text-[#1E40AF] underline underline-offset-4 self-start cursor-pointer min-h-[40px]"
           >
             Comparar ritmo no analisador
           </button>
@@ -243,128 +317,236 @@ export const HumanizerLab: React.FC<HumanizerLabProps> = ({
                 Analisador de ritmo e vícios de IA
               </h3>
               <p className="text-xs text-[#64748B] mt-0.5">
-                Cole um rascunho seu ou edite o exemplo para testar na hora.
+                Edite o rascunho ou clique nos clichês para aplicar trocas
+                diretas.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={handleToggleSpeech}
-              disabled={!text.trim()}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap disabled:opacity-40 ${
-                isSpeaking
-                  ? 'bg-[#0F172A] text-white'
-                  : 'bg-[#F1F4F8] text-[#0F172A] hover:bg-[#E2E6EC]'
-              }`}
-            >
-              {isSpeaking ? (
-                <Square className="w-3.5 h-3.5" aria-hidden="true" />
-              ) : (
-                <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
-              )}
-              {isSpeaking ? 'Parar leitura' : 'Ouvir em voz alta'}
-            </button>
+            <div className="flex items-center gap-2">
+              <select
+                aria-label="Velocidade da leitura em voz alta"
+                value={speechRate}
+                onChange={(e) => setSpeechRate(Number(e.target.value))}
+                className="px-2 py-2 text-xs font-mono text-[#475569] bg-[#F1F4F8] rounded-lg border-0 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] cursor-pointer min-h-[40px]"
+              >
+                <option value={0.85}>0.85×</option>
+                <option value={1.0}>1.0×</option>
+                <option value={1.2}>1.2×</option>
+              </select>
+              <button
+                type="button"
+                onClick={handleToggleSpeech}
+                disabled={!text.trim()}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap disabled:opacity-40 min-h-[40px] ${
+                  isSpeaking
+                    ? 'bg-[#0F172A] text-white'
+                    : 'bg-[#F1F4F8] text-[#0F172A] hover:bg-[#E2E6EC]'
+                }`}
+              >
+                {isSpeaking ? (
+                  <Square className="w-3.5 h-3.5" aria-hidden="true" />
+                ) : (
+                  <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+                {isSpeaking ? 'Parar' : 'Ouvir em voz alta'}
+              </button>
+            </div>
           </div>
 
-          <div className="p-5">
-            <label htmlFor="humanizer-input" className="sr-only">
-              Texto para analisar naturalidade e ritmo
-            </label>
-            <textarea
-              id="humanizer-input"
-              rows={6}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="Cole aqui qualquer e-mail, post ou texto gerado por IA..."
-              className="w-full px-3.5 py-3 text-sm leading-relaxed text-[#0F172A] bg-[#F7F8FA] border border-[#E2E6EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:bg-white transition-colors resize-y"
-            />
+          <div className="p-5 space-y-5">
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label
+                  htmlFor="humanizer-input"
+                  className="text-xs font-medium text-[#475569]"
+                >
+                  Seu texto
+                </label>
+                {hasChanged && (
+                  <button
+                    type="button"
+                    onClick={() => loadDraftText(baselineText)}
+                    className="inline-flex items-center gap-1 text-xs text-[#475569] hover:text-[#0F172A] cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                    Restaurar original
+                  </button>
+                )}
+              </div>
+              <textarea
+                id="humanizer-input"
+                rows={5}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="Cole aqui qualquer e-mail, post ou texto gerado por IA..."
+                className="w-full px-3.5 py-3 text-sm leading-relaxed text-[#0F172A] bg-[#F7F8FA] border border-[#E2E6EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:bg-white transition-colors resize-y"
+              />
+            </div>
 
             {report.sentences.length > 0 && (
-              <div className="mt-5 pt-4 border-t border-[#E2E6EC]">
-                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-                  <span className="text-xs font-semibold text-[#0F172A]">
-                    Cadência por frase (palavras)
-                  </span>
-                  <span className="font-mono text-xs text-[#64748B] tabular-nums">
-                    média {report.avgWords} · menor {report.minWords} · maior{' '}
-                    {report.maxWords}
-                  </span>
-                </div>
-                <div className="space-y-2">
-                  {report.sentences.slice(0, 8).map((s, idx) => {
-                    const widthPct = Math.max(
-                      8,
-                      Math.round((s.words / maxBarWords) * 100)
-                    );
-                    const isLong = s.words >= 26;
-                    return (
-                      <div key={idx} className="flex items-center gap-3">
-                        <span className="font-mono text-[11px] text-[#64748B] w-7 shrink-0 tabular-nums">
-                          F{idx + 1}
+              <>
+                <div className="bg-[#FAFBFC] border border-[#E2E6EC] rounded-lg p-4">
+                  <p className="text-[11px] font-semibold text-[#64748B] mb-2">
+                    Prévia anotada (frases e expressões marcadas)
+                  </p>
+                  <p className="text-sm leading-relaxed text-[#0F172A]">
+                    {report.sentences.map((s, idx) => {
+                      const isFocused = hoveredSentenceIdx === idx;
+                      return (
+                        <span
+                          key={idx}
+                          onMouseEnter={() => setHoveredSentenceIdx(idx)}
+                          onMouseLeave={() => setHoveredSentenceIdx(null)}
+                          className={`rounded px-0.5 transition-colors ${
+                            isFocused ? 'bg-[#DBEAFE]' : ''
+                          }`}
+                        >
+                          {highlightRoboticInSentence(s.text)}{' '}
                         </span>
-                        <div className="flex-1 h-2.5 bg-[#F1F4F8] rounded-full overflow-hidden">
-                          <div
-                            className={`h-full rounded-full transition-all ${
-                              isLong ? 'bg-[#B45309]' : 'bg-[#1D4ED8]'
-                            }`}
-                            style={{ width: `${widthPct}%` }}
-                          />
+                      );
+                    })}
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-[#E2E6EC]">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+                    <span className="text-xs font-semibold text-[#0F172A]">
+                      Cadência por frase (passe o mouse para destacar)
+                    </span>
+                    <span className="font-mono text-xs text-[#64748B] tabular-nums">
+                      média {report.avgWords} · menor {report.minWords} · maior{' '}
+                      {report.maxWords}
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {report.sentences.slice(0, 10).map((s, idx) => {
+                      const widthPct = Math.max(
+                        8,
+                        Math.round((s.words / maxBarWords) * 100)
+                      );
+                      const isLong = s.words >= 26;
+                      const isFocused = hoveredSentenceIdx === idx;
+                      return (
+                        <div
+                          key={idx}
+                          onMouseEnter={() => setHoveredSentenceIdx(idx)}
+                          onMouseLeave={() => setHoveredSentenceIdx(null)}
+                          className={`flex items-center gap-3 rounded px-1 py-0.5 transition-colors cursor-default ${
+                            isFocused ? 'bg-[#EFF6FF]' : ''
+                          }`}
+                        >
+                          <span className="font-mono text-[11px] text-[#64748B] w-7 shrink-0 tabular-nums">
+                            F{idx + 1}
+                          </span>
+                          <div className="flex-1 h-2.5 bg-[#F1F4F8] rounded-full overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all ${
+                                isLong ? 'bg-[#B45309]' : 'bg-[#1D4ED8]'
+                              }`}
+                              style={{ width: `${widthPct}%` }}
+                            />
+                          </div>
+                          <span className="font-mono text-[11px] text-[#475569] w-14 text-right shrink-0 tabular-nums">
+                            {s.words} pal.
+                          </span>
                         </div>
-                        <span className="font-mono text-[11px] text-[#475569] w-14 text-right shrink-0 tabular-nums">
-                          {s.words} pal.
-                        </span>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
-                <p className="text-[11px] text-[#64748B] mt-3">
-                  Barras de tamanhos variados indicam leitura mais natural.
-                  Barras quase iguais soam mecânicas.
-                </p>
-              </div>
+              </>
             )}
           </div>
         </div>
 
         <div className="lg:col-span-5 space-y-5">
-          <div className="bg-white border border-[#E2E6EC] rounded-xl p-5">
-            <div className="flex items-center gap-2 mb-3">
-              {report.rhythmStatus === 'natural' ? (
-                <CheckCircle2
-                  className="w-4 h-4 text-[#047857] shrink-0"
-                  aria-hidden="true"
-                />
-              ) : report.rhythmStatus === 'attention' ? (
-                <AlertCircle
-                  className="w-4 h-4 text-[#B45309] shrink-0"
-                  aria-hidden="true"
-                />
-              ) : (
-                <AlertTriangle
-                  className="w-4 h-4 text-[#BE123C] shrink-0"
-                  aria-hidden="true"
-                />
+          <div
+            className="bg-white border border-[#E2E6EC] rounded-xl p-5"
+            aria-live="polite"
+          >
+            <div className="flex items-start justify-between gap-3 mb-3">
+              <div className="flex items-center gap-2">
+                {report.rhythmStatus === 'natural' ? (
+                  <CheckCircle2
+                    className="w-4 h-4 text-[#047857] shrink-0"
+                    aria-hidden="true"
+                  />
+                ) : report.rhythmStatus === 'attention' ? (
+                  <AlertCircle
+                    className="w-4 h-4 text-[#B45309] shrink-0"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <AlertTriangle
+                    className="w-4 h-4 text-[#BE123C] shrink-0"
+                    aria-hidden="true"
+                  />
+                )}
+                <h3 className="font-sans text-sm font-semibold text-[#0F172A]">
+                  {report.rhythmLabel}
+                </h3>
+              </div>
+
+              {report.wordCount > 0 && (
+                <div className="text-right">
+                  <span className="font-mono text-lg font-semibold text-[#0F172A] tabular-nums">
+                    {hasChanged && scoreDelta !== 0 ? (
+                      <>
+                        <span className="text-xs text-[#64748B] font-normal mr-1">
+                          {baselineReport.score} →
+                        </span>
+                        {report.score}
+                      </>
+                    ) : (
+                      report.score
+                    )}
+                    <span className="text-xs text-[#64748B] font-normal">
+                      /100
+                    </span>
+                  </span>
+                </div>
               )}
-              <h3 className="font-sans text-sm font-semibold text-[#0F172A]">
-                {report.rhythmLabel}
-              </h3>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 py-3 border-t border-b border-[#E2E6EC] mb-4 text-center">
+            {report.wordCount > 0 && (
+              <div className="mb-4">
+                <div className="relative h-2.5 w-full rounded-full overflow-hidden flex bg-[#F1F4F8]">
+                  <div className="w-[50%] bg-[#FECDD3]" />
+                  <div className="w-[25%] bg-[#FDE68A]" />
+                  <div className="w-[25%] bg-[#A7F3D0]" />
+                  <div
+                    className="absolute top-0 bottom-0 w-1 bg-[#0F172A] transition-all"
+                    style={{ left: `calc(${report.score}% - 2px)` }}
+                  />
+                </div>
+                <div className="flex justify-between text-[10px] text-[#64748B] mt-1 font-mono tabular-nums">
+                  <span>0–49 robótico</span>
+                  <span>50–74 ajuste fino</span>
+                  <span>75–100 natural</span>
+                </div>
+                <p className="text-xs text-[#475569] mt-2 leading-relaxed">
+                  {report.nextTierHint}
+                </p>
+              </div>
+            )}
+
+            <div className="grid grid-cols-3 gap-3 py-3 border-t border-b border-[#E2E6EC] mb-4 text-center">
               <div>
-                <p className="font-mono text-lg font-semibold text-[#0F172A] tabular-nums">
+                <p className="font-mono text-base font-semibold text-[#0F172A] tabular-nums">
                   {report.wordCount}
                 </p>
                 <p className="text-[11px] text-[#64748B]">Palavras</p>
               </div>
-              <div>
-                <p className="font-mono text-lg font-semibold text-[#0F172A] tabular-nums">
+              <div title="Diferença entre a maior e a menor frase. Variação maior costuma soar mais humana.">
+                <p className="font-mono text-base font-semibold text-[#0F172A] tabular-nums">
                   {report.variationSpread}
                 </p>
-                <p className="text-[11px] text-[#64748B]">Amplitude</p>
+                <p className="text-[11px] text-[#64748B]">
+                  Variação (pal.)
+                </p>
               </div>
               <div>
                 <p
-                  className={`font-mono text-lg font-semibold tabular-nums ${
+                  className={`font-mono text-base font-semibold tabular-nums ${
                     report.totalHits > 0 ? 'text-[#B45309]' : 'text-[#047857]'
                   }`}
                 >
@@ -374,7 +556,7 @@ export const HumanizerLab: React.FC<HumanizerLabProps> = ({
               </div>
             </div>
 
-            <ul className="space-y-2 text-xs text-[#475569] leading-relaxed">
+            <ul className="space-y-1.5 text-xs text-[#475569] leading-relaxed">
               {report.advice.map((tip, i) => (
                 <li key={i}>{tip}</li>
               ))}
@@ -393,16 +575,29 @@ export const HumanizerLab: React.FC<HumanizerLabProps> = ({
             ) : (
               <ul className="divide-y divide-[#E2E6EC]">
                 {report.hits.map((hit) => (
-                  <li key={hit.phrase} className="py-2.5 first:pt-0 last:pb-0">
-                    <div className="flex items-baseline justify-between gap-2">
+                  <li key={hit.phrase} className="py-3 first:pt-0 last:pb-0">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-xs font-semibold text-[#9F1239]">
                         “{hit.phrase}”
                       </span>
-                      <span className="font-mono text-[11px] text-[#64748B] tabular-nums">
-                        {hit.count}×
-                      </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="font-mono text-[11px] text-[#64748B] tabular-nums">
+                          {hit.count}×
+                        </span>
+                        {hit.directReplacement !== undefined && (
+                          <button
+                            type="button"
+                            onClick={() => handleApplyFix(hit.phrase)}
+                            className="px-2 py-1 text-[11px] font-medium text-[#1D4ED8] bg-[#EFF6FF] hover:bg-[#DBEAFE] rounded transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            {hit.directReplacement === ''
+                              ? 'Remover'
+                              : `Trocar por “${hit.directReplacement.trim()}”`}
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    <p className="text-xs text-[#475569] mt-0.5 leading-relaxed">
+                    <p className="text-xs text-[#475569] mt-1 leading-relaxed">
                       {hit.suggestion}
                     </p>
                   </li>

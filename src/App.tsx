@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Header } from './components/Header';
+import { Header, NAV_ITEMS } from './components/Header';
 import { PillarsSection } from './components/PillarsSection';
 import { AnatomyLab } from './components/AnatomyLab';
 import { HumanizerLab } from './components/HumanizerLab';
@@ -7,24 +7,44 @@ import { PromptBuilder } from './components/PromptBuilder';
 import { MythsAndContext } from './components/MythsAndContext';
 import { LibrarySection } from './components/LibrarySection';
 import {
+  ANATOMY_SCENARIOS,
+  GLOSSARY,
   LayerKey,
+  MODEL_LABELS,
+  ModelType,
+  PILLARS,
   PromptDraft,
   STARTER_TEMPLATES,
 } from './data/promptStudyData';
+import { decodeDraftFromHash } from './utils/promptAnalyzer';
 import heroArchitectureImg from './assets/images/hero_prompt_architecture_1798655113104.jpg';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Undo2 } from 'lucide-react';
 
-const STORAGE_KEY = 'anatomia-do-prompt:saved-v1';
+const SAVED_KEY = 'anatomia-do-prompt:saved-v1';
+const DRAFT_KEY = 'anatomia-do-prompt:draft-v1';
+const MODEL_KEY = 'anatomia-do-prompt:model-v1';
 
-const INITIAL_DRAFT: PromptDraft = {
-  ...STARTER_TEMPLATES[0],
-  id: 'initial-draft',
-  updatedAt: new Date().toISOString(),
-};
+interface ToastState {
+  message: string;
+  undoLabel?: string;
+  onUndo?: () => void;
+}
+
+function loadGlobalModel(): ModelType {
+  try {
+    const raw = window.localStorage.getItem(MODEL_KEY);
+    if (raw === 'padrao' || raw === 'raciocinio' || raw === 'agente') {
+      return raw;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'padrao';
+}
 
 function loadSavedDrafts(): PromptDraft[] {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(SAVED_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
@@ -33,30 +53,110 @@ function loadSavedDrafts(): PromptDraft[] {
   }
 }
 
+function loadInitialDraft(defaultModel: ModelType): PromptDraft {
+  try {
+    const shared = decodeDraftFromHash(window.location.hash);
+    if (shared) return shared;
+    const raw = window.localStorage.getItem(DRAFT_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as PromptDraft;
+      if (parsed && typeof parsed === 'object' && 'objetivo' in parsed) {
+        return { ...parsed, modelType: defaultModel };
+      }
+    }
+  } catch {
+    // ignore storage/hash errors
+  }
+  return {
+    ...STARTER_TEMPLATES[0],
+    modelType: defaultModel,
+    id: 'initial-draft',
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 export default function App() {
-  const [draft, setDraft] = useState<PromptDraft>(INITIAL_DRAFT);
+  const [globalModelType, setGlobalModelType] = useState<ModelType>(() =>
+    loadGlobalModel()
+  );
+  const [draft, setDraft] = useState<PromptDraft>(() =>
+    loadInitialDraft(loadGlobalModel())
+  );
   const [savedDrafts, setSavedDrafts] = useState<PromptDraft[]>(() =>
     loadSavedDrafts()
   );
+  const [selectedPillar, setSelectedPillar] = useState<LayerKey>('objetivo');
+  const [selectedScenario, setSelectedScenario] = useState<string>(
+    ANATOMY_SCENARIOS[0].id
+  );
+  const [activeSection, setActiveSection] = useState<string>('pilares');
   const [focusField, setFocusField] = useState<LayerKey | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
 
+  // Persist global model preference
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedDrafts));
+      window.localStorage.setItem(MODEL_KEY, globalModelType);
     } catch {
-      // Ignore storage quota errors in restricted contexts
+      // ignore
+    }
+  }, [globalModelType]);
+
+  // Auto-save builder draft
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch {
+      // ignore
+    }
+  }, [draft]);
+
+  // Persist saved prompts library
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SAVED_KEY, JSON.stringify(savedDrafts));
+    } catch {
+      // ignore
     }
   }, [savedDrafts]);
 
-  const showToast = useCallback((message: string) => {
-    setToast(message);
+  // Scroll-spy for header navigation
+  useEffect(() => {
+    const sections = NAV_ITEMS.map((i) => document.getElementById(i.id)).filter(
+      (el): el is HTMLElement => Boolean(el)
+    );
+    if (sections.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] }
+    );
+    sections.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
   }, []);
+
+  const showToast = useCallback(
+    (message: string, undo?: { label: string; onUndo: () => void }) => {
+      setToast({
+        message,
+        undoLabel: undo?.label,
+        onUndo: undo?.onUndo,
+      });
+    },
+    []
+  );
 
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 2600);
+    const ms = toast.onUndo ? 8000 : 2800;
+    const timer = window.setTimeout(() => setToast(null), ms);
     return () => window.clearTimeout(timer);
   }, [toast]);
 
@@ -64,29 +164,132 @@ export default function App() {
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setActiveSection(id);
     }
   }, []);
 
+  // Read deep-link hashes (#pilar-03, #lab-produto, #compartilhar=...)
+  useEffect(() => {
+    const applyHash = () => {
+      const hash = window.location.hash;
+      if (hash.startsWith('#pilar-')) {
+        const indexStr = hash.slice('#pilar-'.length);
+        const found = PILLARS.find((p) => p.index === indexStr);
+        if (found) {
+          setSelectedPillar(found.id);
+          window.setTimeout(() => scrollToSection('pilares'), 80);
+        }
+      } else if (hash.startsWith('#lab-')) {
+        const idStr = hash.slice('#lab-'.length);
+        const found = ANATOMY_SCENARIOS.find((s) => s.id === idStr);
+        if (found) {
+          setSelectedScenario(found.id);
+          window.setTimeout(() => scrollToSection('anatomia'), 80);
+        }
+      } else if (hash.startsWith('#compartilhar=')) {
+        const shared = decodeDraftFromHash(hash);
+        if (shared) {
+          setGlobalModelType(shared.modelType);
+          setDraft(shared);
+          showToast(`Prompt compartilhado “${shared.title}” aberto.`);
+          window.setTimeout(() => scrollToSection('montador'), 80);
+        }
+      }
+    };
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
+  }, [scrollToSection, showToast]);
+
+  const handleGlobalModelChange = useCallback(
+    (next: ModelType) => {
+      setGlobalModelType(next);
+      setDraft((prev) => ({
+        ...prev,
+        modelType: next,
+        updatedAt: new Date().toISOString(),
+      }));
+      showToast(
+        `Preferência atualizada para todo o guia: ${MODEL_LABELS[next].short}.`
+      );
+    },
+    [showToast]
+  );
+
+  const handleSelectPillar = useCallback((id: LayerKey, updateHash = false) => {
+    setSelectedPillar(id);
+    if (updateHash) {
+      const found = PILLARS.find((p) => p.id === id);
+      if (found) {
+        window.history.replaceState(null, '', `#pilar-${found.index}`);
+      }
+    }
+  }, []);
+
+  const handleSelectScenario = useCallback(
+    (id: string, updateHash = false) => {
+      setSelectedScenario(id);
+      if (updateHash) {
+        window.history.replaceState(null, '', `#lab-${id}`);
+      }
+    },
+    []
+  );
+
+  const handleReplaceDraftWithUndo = useCallback(
+    (next: PromptDraft, message: string) => {
+      const previous = draft;
+      setDraft(next);
+      if (next.modelType !== globalModelType) {
+        setGlobalModelType(next.modelType);
+      }
+      const hadContent = Boolean(
+        previous.objetivo.trim() ||
+          previous.contexto.trim() ||
+          previous.entrada.trim()
+      );
+      showToast(
+        message,
+        hadContent
+          ? {
+              label: 'Desfazer',
+              onUndo: () => {
+                setDraft(previous);
+                setGlobalModelType(previous.modelType);
+                setToast(null);
+              },
+            }
+          : undefined
+      );
+    },
+    [draft, globalModelType, showToast]
+  );
+
   const handleLoadDraft = useCallback(
     (next: Omit<PromptDraft, 'id' | 'updatedAt'>) => {
-      setDraft({
+      const built: PromptDraft = {
         ...next,
         id: `draft-${Date.now()}`,
         updatedAt: new Date().toISOString(),
-      });
-      showToast(`Estrutura “${next.title}” aberta no montador.`);
+      };
+      handleReplaceDraftWithUndo(
+        built,
+        `Estrutura “${next.title}” aberta no montador.`
+      );
       scrollToSection('montador');
     },
-    [scrollToSection, showToast]
+    [handleReplaceDraftWithUndo, scrollToSection]
   );
 
   const handleLoadSaved = useCallback(
     (item: PromptDraft) => {
-      setDraft({ ...item });
-      showToast(`Prompt “${item.title}” carregado.`);
+      handleReplaceDraftWithUndo(
+        { ...item },
+        `Prompt “${item.title}” carregado.`
+      );
       scrollToSection('montador');
     },
-    [scrollToSection, showToast]
+    [handleReplaceDraftWithUndo, scrollToSection]
   );
 
   const handleSaveToLibrary = useCallback(
@@ -98,7 +301,7 @@ export default function App() {
         title: normalizedTitle,
         updatedAt: new Date().toISOString(),
       };
-      setSavedDrafts((prev) => [entry, ...prev].slice(0, 30));
+      setSavedDrafts((prev) => [entry, ...prev].slice(0, 50));
       showToast(`“${normalizedTitle}” salvo na sua biblioteca.`);
     },
     [showToast]
@@ -106,8 +309,53 @@ export default function App() {
 
   const handleDeleteSaved = useCallback(
     (id: string) => {
+      const removed = savedDrafts.find((item) => item.id === id);
+      if (!removed) return;
+      const previous = savedDrafts;
       setSavedDrafts((prev) => prev.filter((item) => item.id !== id));
-      showToast('Prompt removido da biblioteca.');
+      showToast(`“${removed.title}” removido.`, {
+        label: 'Desfazer',
+        onUndo: () => {
+          setSavedDrafts(previous);
+          setToast(null);
+        },
+      });
+    },
+    [savedDrafts, showToast]
+  );
+
+  const handleDuplicateSaved = useCallback(
+    (item: PromptDraft) => {
+      const copy: PromptDraft = {
+        ...item,
+        id: `saved-${Date.now()}`,
+        title: `${item.title} (cópia)`,
+        updatedAt: new Date().toISOString(),
+      };
+      setSavedDrafts((prev) => [copy, ...prev].slice(0, 50));
+      showToast(`Cópia criada: “${copy.title}”.`);
+    },
+    [showToast]
+  );
+
+  const handleRenameSaved = useCallback(
+    (id: string, title: string) => {
+      setSavedDrafts((prev) =>
+        prev.map((item) =>
+          item.id === id
+            ? { ...item, title, updatedAt: new Date().toISOString() }
+            : item
+        )
+      );
+      showToast('Prompt renomeado.');
+    },
+    [showToast]
+  );
+
+  const handleImportSaved = useCallback(
+    (incoming: PromptDraft[]) => {
+      setSavedDrafts((prev) => [...incoming, ...prev].slice(0, 100));
+      showToast(`${incoming.length} prompts importados para a biblioteca.`);
     },
     [showToast]
   );
@@ -120,16 +368,37 @@ export default function App() {
     [scrollToSection]
   );
 
+  const handleJumpToPillar = useCallback(
+    (pillarId: LayerKey) => {
+      handleSelectPillar(pillarId, true);
+      scrollToSection('pilares');
+    },
+    [handleSelectPillar, scrollToSection]
+  );
+
   return (
     <div id="topo" className="min-h-screen bg-[#F7F8FA] text-[#0F172A]">
-      <Header onNavigate={scrollToSection} />
+      <a
+        href="#conteudo-principal"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:bg-[#0F172A] focus:text-white focus:rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+      >
+        Pular para o conteúdo
+      </a>
 
-      <main>
+      <Header
+        activeSection={activeSection}
+        modelType={globalModelType}
+        onModelChange={handleGlobalModelChange}
+        onNavigate={scrollToSection}
+      />
+
+      <main id="conteudo-principal" tabIndex={-1} className="focus:outline-none">
         <section className="max-w-[1200px] mx-auto px-6 pt-14 pb-16 md:pt-20 md:pb-20">
           <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
             <div className="lg:col-span-7 flex flex-col justify-center">
-              <p className="text-sm font-medium text-[#1D4ED8] mb-4">
-                Guia prático · Prompts e voz humana
+              <p className="text-xs sm:text-sm text-[#475569] mb-4 font-mono tabular-nums">
+                ~12 min de leitura · 3 ferramentas interativas · tudo roda no
+                navegador
               </p>
               <h1
                 className="font-display font-semibold tracking-tight text-[#0F172A] leading-[1.08] text-balance mb-6"
@@ -140,8 +409,8 @@ export default function App() {
               <p className="text-base md:text-lg text-[#475569] leading-relaxed max-w-[60ch] mb-8">
                 A fase dos truques de frase ficou para trás. Hoje, uma IA faz o
                 trabalho certo quando entende o contexto real, sabe onde parar e
-                recebe referências claras de tom. Aqui você estuda os pilares,
-                testa o ritmo do texto e monta prompts prontos para uso.
+                recebe referências claras de tom. Escolha se prefere aprender a
+                estrutura ou ir direto para o montador.
               </p>
 
               <div className="flex flex-wrap items-center gap-4">
@@ -150,15 +419,15 @@ export default function App() {
                   onClick={() => scrollToSection('montador')}
                   className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg transition-colors cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2"
                 >
-                  Abrir montador de prompts
+                  Quero montar um prompt
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => scrollToSection('humanizar')}
-                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-[#0F172A] bg-white border border-[#E2E6EC] hover:border-[#CBD5E1] rounded-lg transition-colors cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+                  onClick={() => scrollToSection('pilares')}
+                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-[#0F172A] bg-transparent border border-[#CBD5E1] hover:bg-white rounded-lg transition-colors cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
                 >
-                  Testar humanizador de texto
+                  Aprender pelos sete pilares
                 </button>
               </div>
             </div>
@@ -168,7 +437,7 @@ export default function App() {
                 {!heroImgFailed ? (
                   <img
                     src={heroArchitectureImg}
-                    alt="Diagrama arquitetural em camadas translúcidas representando as partes estruturadas de um prompt preciso"
+                    alt="Representação visual das sete camadas de um prompt preciso: objetivo, contexto, restrições, delimitadores, exemplos, formato de saída e verificação"
                     referrerPolicy="no-referrer"
                     onError={() => setHeroImgFailed(true)}
                     className="w-full h-full object-cover"
@@ -188,10 +457,14 @@ export default function App() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-14 pt-8 border-t border-[#E2E6EC]">
-            <div>
-              <p className="font-mono text-xs text-[#64748B] tabular-nums mb-1">
-                01
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-14 pt-8 border-t border-[#E2E6EC]">
+            <button
+              type="button"
+              onClick={() => handleJumpToPillar('contexto')}
+              className="text-left p-3 -mx-3 rounded-lg hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+            >
+              <p className="font-mono text-xs text-[#1D4ED8] tabular-nums mb-1">
+                01 → Pilar 02
               </p>
               <p className="text-sm font-semibold text-[#0F172A]">
                 Contexto vale mais que adjetivo
@@ -199,79 +472,162 @@ export default function App() {
               <p className="text-xs text-[#475569] mt-1 leading-relaxed">
                 Conte o que a IA não tem como saber. Corte elogios à persona.
               </p>
-            </div>
-            <div>
-              <p className="font-mono text-xs text-[#64748B] tabular-nums mb-1">
-                02
+            </button>
+            <button
+              type="button"
+              onClick={() => handleJumpToPillar('restricoes')}
+              className="text-left p-3 -mx-3 rounded-lg hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+            >
+              <p className="font-mono text-xs text-[#1D4ED8] tabular-nums mb-1">
+                02 → Pilar 03
               </p>
               <p className="text-sm font-semibold text-[#0F172A]">
                 Dê limites que dão para medir
               </p>
               <p className="text-xs text-[#475569] mt-1 leading-relaxed">
-                Troque “seja breve” por número de palavras, formato e o que não fazer.
+                Troque “seja breve” por número de palavras, formato e o que não
+                fazer.
               </p>
-            </div>
-            <div>
-              <p className="font-mono text-xs text-[#64748B] tabular-nums mb-1">
-                03
+            </button>
+            <button
+              type="button"
+              onClick={() => handleJumpToPillar('delimitadores')}
+              className="text-left p-3 -mx-3 rounded-lg hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+            >
+              <p className="font-mono text-xs text-[#1D4ED8] tabular-nums mb-1">
+                03 → Pilar 04
               </p>
               <p className="text-sm font-semibold text-[#0F172A]">
                 Separe ordem de texto colado
               </p>
               <p className="text-xs text-[#475569] mt-1 leading-relaxed">
-                Tags XML ou títulos Markdown evitam que o modelo se perca no meio.
+                Tags XML ou títulos Markdown evitam que o modelo se perca no
+                meio.
               </p>
-            </div>
-            <div>
-              <p className="font-mono text-xs text-[#64748B] tabular-nums mb-1">
-                04
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('humanizar')}
+              className="text-left p-3 -mx-3 rounded-lg hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+            >
+              <p className="font-mono text-xs text-[#1D4ED8] tabular-nums mb-1">
+                04 → Seção 03
               </p>
               <p className="text-sm font-semibold text-[#0F172A]">
                 Voz humana e revisão final
               </p>
               <p className="text-xs text-[#475569] mt-1 leading-relaxed">
-                Varie o ritmo, ouça em voz alta e confira os fatos antes de usar.
+                Varie o ritmo, ouça em voz alta e confira os fatos antes de
+                usar.
               </p>
-            </div>
+            </button>
           </div>
         </section>
 
-        <PillarsSection onTryInBuilder={handleTryPillar} />
+        <PillarsSection
+          selectedId={selectedPillar}
+          onSelectPillar={handleSelectPillar}
+          modelType={globalModelType}
+          onModelChange={handleGlobalModelChange}
+          onTryInBuilder={handleTryPillar}
+        />
         <AnatomyLab
+          scenarioId={selectedScenario}
+          onSelectScenario={handleSelectScenario}
+          modelType={globalModelType}
+          onModelChange={handleGlobalModelChange}
           onLoadDraft={handleLoadDraft}
-          onNotify={showToast}
+          onNotify={(msg) => showToast(msg)}
         />
         <HumanizerLab
           onSendToBuilder={handleLoadDraft}
-          onNotify={showToast}
+          onNotify={(msg) => showToast(msg)}
         />
         <PromptBuilder
           draft={draft}
           onChange={setDraft}
+          onReplaceWithUndo={handleReplaceDraftWithUndo}
+          onModelChange={handleGlobalModelChange}
           onSaveToLibrary={handleSaveToLibrary}
-          onNotify={showToast}
+          onNotify={(msg) => showToast(msg)}
           focusField={focusField}
           onClearFocus={() => setFocusField(null)}
         />
-        <MythsAndContext />
+        <MythsAndContext
+          modelType={globalModelType}
+          onModelChange={handleGlobalModelChange}
+        />
         <LibrarySection
+          globalModelType={globalModelType}
           savedDrafts={savedDrafts}
           onLoadTemplate={handleLoadDraft}
           onLoadSaved={handleLoadSaved}
           onDeleteSaved={handleDeleteSaved}
-          onNotify={showToast}
+          onDuplicateSaved={handleDuplicateSaved}
+          onRenameSaved={handleRenameSaved}
+          onImportSaved={handleImportSaved}
+          onGoToBuilder={() => scrollToSection('montador')}
+          onNotify={(msg) => showToast(msg)}
         />
+
+        <section
+          aria-labelledby="glossario-titulo"
+          className="max-w-[1200px] mx-auto px-6 py-16 border-t border-[#E2E6EC]"
+        >
+          <div className="max-w-xl mb-8">
+            <h2
+              id="glossario-titulo"
+              className="text-2xl font-semibold tracking-tight text-[#0F172A]"
+            >
+              Glossário rápido
+            </h2>
+            <p className="text-sm text-[#475569] mt-1">
+              Tradução direta dos termos técnicos usados ao longo do guia.
+            </p>
+          </div>
+          <dl className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+            {GLOSSARY.map((entry) => (
+              <div
+                key={entry.term}
+                className="border-t border-[#E2E6EC] pt-3"
+              >
+                <dt className="text-sm font-semibold text-[#0F172A]">
+                  {entry.term}{' '}
+                  <span className="font-normal text-xs text-[#64748B]">
+                    · {entry.short}
+                  </span>
+                </dt>
+                <dd className="text-xs text-[#475569] mt-1 leading-relaxed">
+                  {entry.definition}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       </main>
 
       <footer className="border-t border-[#E2E6EC] bg-white">
-        <div className="max-w-[1200px] mx-auto px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#64748B]">
-          <p className="font-display text-sm font-semibold text-[#0F172A]">
-            Anatomia do Prompt
-          </p>
-          <p>
-            Referência prática de engenharia de contexto · Prompts salvos apenas
-            no seu navegador.
-          </p>
+        <div className="max-w-[1200px] mx-auto px-6 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-xs text-[#64748B]">
+          <div>
+            <p className="font-display text-sm font-semibold text-[#0F172A]">
+              Anatomia do Prompt
+            </p>
+            <p className="mt-1">
+              Guia prático de engenharia de contexto e escrita natural ·
+              Atualizado em dez/2026
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <span>Privacidade: nenhum prompt é enviado a servidores.</span>
+            <a
+              href="https://github.com/Kainato/anatomia_prompt"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[#1D4ED8] hover:underline font-medium"
+            >
+              Repositório e sugestões
+            </a>
+          </div>
         </div>
       </footer>
 
@@ -279,13 +635,23 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#0F172A] rounded-lg shadow-lg"
+          className="fixed bottom-6 right-6 z-50 inline-flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-white bg-[#0F172A] rounded-lg shadow-lg max-w-[calc(100vw-3rem)]"
         >
           <CheckCircle2
             className="w-4 h-4 text-[#34D399] shrink-0"
             aria-hidden="true"
           />
-          <span>{toast}</span>
+          <span>{toast.message}</span>
+          {toast.onUndo && toast.undoLabel && (
+            <button
+              type="button"
+              onClick={toast.onUndo}
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#0F172A] bg-white hover:bg-[#E2E8F0] rounded transition-colors cursor-pointer shrink-0"
+            >
+              <Undo2 className="w-3 h-3" aria-hidden="true" />
+              {toast.undoLabel}
+            </button>
+          )}
         </div>
       )}
     </div>
